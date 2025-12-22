@@ -1,0 +1,9 @@
+Hello {{ user_name }},
+
+Your OTP code for {{ site_name }} is: {{ otp_code }}
+
+This code is valid for 10 minutes to complete your {{ purpose|default:"verification" }}.
+
+If you didn’t request this, you can safely ignore this email.
+
+Thank you for choosing {{ site_name }}!

@@ -39,3 +39,28 @@ Thumbs.db
 *.bak
 *.tmp
 *.swp
+
+
+
+
+# Python / Django
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.log
+db.sqlite3
+media/
+staticfiles/
+
+# Virtual environment
+venv/
+.env
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
