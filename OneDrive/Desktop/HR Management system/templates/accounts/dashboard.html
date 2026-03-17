@@ -1,0 +1,386 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block content %}
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <style>
+    /* PREMIUM DASHBOARD STYLES */
+    .dashboard-header {
+      font-weight: 700;
+      color: #2b3035;
+      margin-bottom: 1.5rem;
+      letter-spacing: -0.5px;
+    }
+    
+    /* Stat Cards */
+    .stat-card {
+      border-radius: 12px;
+      background: #ffffff;
+      border: 1px solid rgba(0, 0, 0, 0.05);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      animation: fadeInUp 0.5s ease-out forwards;
+      opacity: 0;
+    }
+    .stat-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 12px 24px rgba(0, 0, 0, 0.08) !important;
+    }
+    
+    /* Staggered Animations */
+    .delay-1 {
+      animation-delay: 0.1s;
+    }
+    .delay-2 {
+      animation-delay: 0.2s;
+    }
+    .delay-3 {
+      animation-delay: 0.3s;
+    }
+    .delay-4 {
+      animation-delay: 0.4s;
+    }
+    .delay-5 {
+      animation-delay: 0.5s;
+    }
+    
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    
+    /* Official Color-Coded Icon Circles */
+    .icon-circle {
+      width: 55px;
+      height: 55px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+    }
+    .icon-primary {
+      background: #e3f2fd;
+      color: #0d47a1;
+    } /* Blue for Employees */
+    .icon-danger {
+      background: #fde8e8;
+      color: #e02424;
+    } /* Red for Absent */
+    .icon-warning {
+      background: #fdf6b2;
+      color: #d03801;
+    } /* Orange for Pending Leaves */
+    .icon-success {
+      background: #def7ec;
+      color: #03543f;
+    } /* Green for Payout */
+    
+    /* Typography */
+    .stat-value {
+      font-size: 1.8rem;
+      font-weight: 800;
+      color: #111827;
+      line-height: 1.2;
+    }
+    .stat-label {
+      font-size: 0.85rem;
+      color: #6b7280;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-top: 4px;
+    }
+    
+    /* Analytics Containers */
+    .chart-container {
+      background: #ffffff;
+      border-radius: 12px;
+      padding: 20px;
+      border: 1px solid rgba(0, 0, 0, 0.05);
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.02);
+      margin-bottom: 25px;
+      position: relative;
+      height: 320px;
+      animation: fadeInUp 0.6s ease-out forwards;
+      opacity: 0;
+    }
+    .chart-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: #374151;
+      margin-bottom: 15px;
+    }
+    
+    /* Data Table */
+    .table-card {
+      background: #ffffff;
+      border-radius: 12px;
+      border: 1px solid rgba(0, 0, 0, 0.05);
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.02);
+      animation: fadeInUp 0.6s ease-out forwards;
+      animation-delay: 0.6s;
+      opacity: 0;
+      overflow: hidden;
+    }
+    .table-card-header {
+      padding: 15px 20px;
+      border-bottom: 1px solid #f3f4f6;
+      background: #f9fafb;
+      font-weight: 700;
+      color: #374151;
+    }
+    .badge-custom {
+      padding: 5px 10px;
+      border-radius: 6px;
+      font-weight: 600;
+      font-size: 0.75rem;
+    }
+    .badge-pending {
+      background: #fdf6b2;
+      color: #9b1c1c;
+    }
+    .badge-approved {
+      background: #def7ec;
+      color: #03543f;
+    }
+    
+    @media (max-width: 768px) {
+      .chart-container {
+        height: 280px;
+      }
+    }
+  </style>
+
+  <div class="container-fluid p-0">
+    <h3 class="dashboard-header">Overview Dashboard</h3>
+
+    <div class="row mb-4">
+      <div class="col-12 col-sm-6 col-xl-3 mb-3 mb-xl-0">
+        <div class="stat-card delay-1 p-4 h-100">
+          <div class="d-flex justify-content-between align-items-center">
+            <div>
+              <div class="stat-value">{{ total_employees|default:'342' }}</div>
+              <div class="stat-label">Total Employees</div>
+            </div>
+            <div class="icon-circle icon-primary">
+              <i class="fa-solid fa-users"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-12 col-sm-6 col-xl-3 mb-3 mb-xl-0">
+        <div class="stat-card delay-2 p-4 h-100">
+          <div class="d-flex justify-content-between align-items-center">
+            <div>
+              <div class="stat-value">{{ today_absent|default:'12' }}</div>
+              <div class="stat-label">Absent Today</div>
+            </div>
+            <div class="icon-circle icon-danger">
+              <i class="fa-solid fa-user-xmark"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-12 col-sm-6 col-xl-3 mb-3 mb-sm-0">
+        <div class="stat-card delay-3 p-4 h-100">
+          <div class="d-flex justify-content-between align-items-center">
+            <div>
+              <div class="stat-value">{{ pending_leaves|default:'28' }}</div>
+              <div class="stat-label">Pending Leaves</div>
+            </div>
+            <div class="icon-circle icon-warning">
+              <i class="fa-solid fa-file-signature"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-12 col-sm-6 col-xl-3">
+        <div class="stat-card delay-4 p-4 h-100">
+          <div class="d-flex justify-content-between align-items-center">
+            <div>
+              <div class="stat-value">{{ last_month_payout|default:'1.6M' }}</div>
+              <div class="stat-label">Last Month Payout</div>
+            </div>
+            <div class="icon-circle icon-success">
+              <i class="fa-solid fa-indian-rupee-sign"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row mb-4">
+      <div class="col-12 col-lg-8 mb-3 mb-lg-0">
+        <div class="chart-container delay-5">
+          <div class="chart-title">Payroll Disbursement (Last 6 Months)</div>
+          <div style="height: 250px;">
+            <canvas id="payrollChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-12 col-lg-4">
+        <div class="chart-container delay-5">
+          <div class="chart-title">Current Month Leaves</div>
+          <div style="height: 250px;">
+            <canvas id="leaveChart"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="col-12">
+        <div class="table-card">
+          <div class="table-card-header d-flex justify-content-between align-items-center">
+            <span>Recent Leave Applications</span>
+            <button class="btn btn-sm btn-outline-primary py-0 px-2" style="font-size: 0.8rem;">View All</button>
+          </div>
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+              <thead class="table-light text-muted" style="font-size: 0.85rem; text-transform: uppercase;">
+                <tr>
+                  <th class="ps-4">Employee ID</th>
+                  <th>Name</th>
+                  <th>Leave Type</th>
+                  <th>Duration</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody style="font-size: 0.9rem;">
+                <tr>
+                  <td class="ps-4 fw-bold">EMP-1042</td>
+                  <td>Rahul Sharma</td>
+                  <td>Sick Leave</td>
+                  <td>Mar 15 - Mar 16</td>
+                  <td>
+                    <span class="badge-custom badge-pending">Pending</span>
+                  </td>
+                </tr>
+                <tr>
+                  <td class="ps-4 fw-bold">EMP-0891</td>
+                  <td>Priya Patel</td>
+                  <td>Earned Leave</td>
+                  <td>Mar 20 - Mar 25</td>
+                  <td>
+                    <span class="badge-custom badge-approved">Approved</span>
+                  </td>
+                </tr>
+                <tr>
+                  <td class="ps-4 fw-bold">EMP-2204</td>
+                  <td>Amit Kumar</td>
+                  <td>Casual Leave</td>
+                  <td>Mar 14</td>
+                  <td>
+                    <span class="badge-custom badge-approved">Approved</span>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      // Shared Tooltip Styling
+      const commonTooltip = {
+        backgroundColor: 'rgba(17, 24, 39, 0.9)',
+        titleFont: { size: 13, family: "'Segoe UI', sans-serif" },
+        bodyFont: { size: 14, weight: 'bold', family: "'Segoe UI', sans-serif" },
+        padding: 10,
+        cornerRadius: 8
+      }
+    
+      // --- 1. PAYROLL BAR CHART ---
+      const ctxPayroll = document.getElementById('payrollChart').getContext('2d')
+      new Chart(ctxPayroll, {
+        type: 'bar',
+        data: {
+          labels: ['Oct', 'Nov', 'Dec', 'Jan', 'Feb', 'Mar'],
+          datasets: [
+            {
+              label: 'Total Payout (in Millions)',
+              data: [1.4, 1.45, 1.5, 1.55, 1.6, 1.62],
+              backgroundColor: '#0d47a1', // Official Blue
+              borderRadius: 6,
+              barThickness: 25
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: commonTooltip
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              ticks: {
+                color: '#6b7280',
+                font: { size: 11 },
+                callback: function (value) {
+                  return '₹' + value + 'M'
+                }
+              },
+              grid: { color: '#f3f4f6' },
+              border: { display: false }
+            },
+            x: {
+              ticks: { color: '#6b7280', font: { size: 12, weight: 'bold' } },
+              grid: { display: false },
+              border: { display: false }
+            }
+          }
+        }
+      })
+    
+      // --- 2. LEAVE DISTRIBUTION DOUGHNUT CHART ---
+      const ctxLeave = document.getElementById('leaveChart').getContext('2d')
+      new Chart(ctxLeave, {
+        type: 'doughnut',
+        data: {
+          labels: ['Approved', 'Pending', 'Rejected'],
+          datasets: [
+            {
+              data: [65, 28, 7], // Mock percentages
+              backgroundColor: [
+                '#059669', // Success Green
+                '#f59e0b', // Warning Orange
+                '#dc2626' // Danger Red
+              ],
+              borderWidth: 0,
+              hoverOffset: 4
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '70%', // Makes it a thin, elegant ring
+          plugins: {
+            legend: {
+              position: 'bottom',
+              labels: { padding: 20, usePointStyle: true, pointStyle: 'circle', color: '#4b5563', font: { size: 12 } }
+            },
+            tooltip: commonTooltip
+          }
+        }
+      })
+    })
+  </script>
+{% endblock %}

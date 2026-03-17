@@ -1,0 +1,831 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+    <title>HRMS Platform - Admin Portal</title>
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet" />
+    <style>
+        :root {
+            --brand-primary:   #2563eb;
+            --brand-secondary: #3b82f6;
+            --brand-gradient:  linear-gradient(135deg, #1e3a8a, #3b82f6);
+            --brand-light:     #eff6ff;
+            --sidebar-w:       280px;
+            --header-h:        70px;
+            --bg-body:         #f8fafc;
+            --surface:         #ffffff;
+            --text-main:       #0f172a;
+            --text-muted:      #64748b;
+            --border:          #e2e8f0;
+            --radius-card:     16px;
+            --shadow-card:     0 4px 20px rgba(0,0,0,.04);
+            --transition:      .25s cubic-bezier(.4,0,.2,1);
+        }
+
+        *, *::before, *::after { box-sizing: border-box; }
+
+        ::-webkit-scrollbar            { width: 5px; height: 5px; }
+        ::-webkit-scrollbar-track      { background: transparent; }
+        ::-webkit-scrollbar-thumb      { background: #cbd5e1; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover{ background: #94a3b8; }
+
+        body {
+            margin: 0;
+            background: var(--bg-body);
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            color: var(--text-main);
+            overflow: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* ── NAVBAR ─────────────────────────────── */
+        .navbar-custom {
+            height: var(--header-h);
+            background: var(--brand-gradient);
+            padding: 0 28px;
+            z-index: 1050;
+            box-shadow: 0 4px 20px rgba(37,99,235,.18);
+        }
+        .navbar-brand {
+            font-weight: 800;
+            font-size: 1.4rem;
+            letter-spacing: -.4px;
+            color: #fff !important;
+            display: flex;
+            align-items: center;
+        }
+
+        /* ── PROFILE DROPDOWN ───────────────────── */
+        .profile-dropdown-wrapper { position: relative; }
+
+        .user-profile-badge {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 6px 14px 6px 10px;
+            background: rgba(255,255,255,.15);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255,255,255,.22);
+            border-radius: 50px;
+            font-size: .88rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background var(--transition), box-shadow var(--transition);
+            user-select: none;
+            color: #fff;
+        }
+        .user-profile-badge:hover,
+        .user-profile-badge.open {
+            background: rgba(255,255,255,.28);
+            box-shadow: 0 4px 16px rgba(0,0,0,.15);
+        }
+        .user-avatar {
+            width: 34px; height: 34px;
+            border-radius: 50%;
+            background: rgba(255,255,255,.25);
+            display: grid; place-items: center;
+            font-size: .9rem;
+            flex-shrink: 0;
+        }
+        .badge-role {
+            font-size: .65rem;
+            opacity: .75;
+            font-weight: 500;
+            letter-spacing: .2px;
+            line-height: 1;
+        }
+        .badge-name { line-height: 1.2; }
+        .badge-caret {
+            font-size: .7rem;
+            opacity: .7;
+            margin-left: 2px;
+            transition: transform var(--transition);
+        }
+        .user-profile-badge.open .badge-caret { transform: rotate(180deg); opacity: 1; }
+
+        /* Dropdown panel */
+        .profile-dropdown-menu {
+            position: absolute;
+            top: calc(100% + 12px);
+            right: 0;
+            width: 240px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            box-shadow: 0 16px 48px rgba(0,0,0,.12);
+            z-index: 2000;
+            overflow: hidden;
+            opacity: 0;
+            transform: translateY(-8px) scale(.97);
+            pointer-events: none;
+            transition: opacity var(--transition), transform var(--transition);
+        }
+        .profile-dropdown-menu.open {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+            pointer-events: all;
+        }
+
+        /* Dropdown header */
+        .dd-header {
+            padding: 18px 18px 14px;
+            border-bottom: 1px solid var(--border);
+            background: var(--brand-light);
+        }
+        .dd-avatar-lg {
+            width: 44px; height: 44px;
+            border-radius: 50%;
+            background: var(--brand-primary);
+            display: grid; place-items: center;
+            color: #fff;
+            font-size: 1.1rem;
+            margin-bottom: 10px;
+            box-shadow: 0 4px 12px rgba(37,99,235,.3);
+        }
+        .dd-fullname {
+            font-weight: 700;
+            font-size: .92rem;
+            color: var(--text-main);
+            line-height: 1.2;
+        }
+        .dd-username {
+            font-size: .78rem;
+            color: var(--text-muted);
+            font-weight: 500;
+            margin-top: 2px;
+        }
+
+        /* Dropdown items */
+        .dd-items { padding: 6px 0; }
+        .dd-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 16px;
+            font-size: .875rem;
+            font-weight: 600;
+            color: var(--text-main);
+            text-decoration: none;
+            transition: background var(--transition), color var(--transition);
+            cursor: pointer;
+            border: none;
+            background: none;
+            width: 100%;
+            text-align: left;
+        }
+        .dd-icon {
+            width: 32px; height: 32px;
+            border-radius: 9px;
+            display: grid; place-items: center;
+            font-size: .8rem;
+            flex-shrink: 0;
+            transition: background var(--transition);
+        }
+
+        /* Profile item */
+        .dd-item.dd-profile .dd-icon { background: #eff6ff; color: var(--brand-primary); }
+        .dd-item.dd-profile:hover    { background: #f8faff; color: var(--brand-primary); }
+
+        /* Logout item */
+        .dd-item.dd-logout             { color: #e11d48; }
+        .dd-item.dd-logout .dd-icon    { background: #fff1f2; color: #f43f5e; }
+        .dd-item.dd-logout:hover       { background: #fff1f2; color: #be123c; }
+
+        .dd-divider { height: 1px; background: var(--border); margin: 4px 8px; }
+
+        /* ── LAYOUT ──────────────────────────────── */
+        .wrapper {
+            display: flex;
+            height: calc(100vh - var(--header-h));
+        }
+        .sidebar-overlay {
+            display: none;
+            position: fixed; inset: var(--header-h) 0 0 0;
+            background: rgba(15,23,42,.35);
+            z-index: 1039;
+            opacity: 0;
+            transition: opacity var(--transition);
+        }
+        .sidebar-overlay.mobile-show { display: block; opacity: 1; }
+
+        /* ── SIDEBAR ─────────────────────────────── */
+        .sidebar {
+            width: var(--sidebar-w);
+            flex-shrink: 0;
+            background: var(--surface);
+            border-right: 1px solid var(--border);
+            overflow-y: auto;
+            overflow-x: hidden;
+            z-index: 1040;
+            padding-bottom: 60px;
+            transition: transform var(--transition);
+        }
+        .sidebar-heading {
+            font-size: .7rem;
+            font-weight: 700;
+            color: #94a3b8;
+            text-transform: uppercase;
+            letter-spacing: 1.4px;
+            padding: 22px 24px 8px;
+            user-select: none;
+        }
+        .sidebar-link {
+            display: flex;
+            align-items: center;
+            padding: 11px 24px;
+            color: var(--text-muted);
+            text-decoration: none;
+            font-weight: 600;
+            font-size: .9rem;
+            border-left: 3px solid transparent;
+            transition: all var(--transition);
+            margin: 1px 0;
+        }
+        .sidebar-link .icon-main {
+            width: 28px;
+            font-size: 1.05rem;
+            flex-shrink: 0;
+            transition: transform var(--transition);
+        }
+        .sidebar-link:hover,
+        .sidebar-link[aria-expanded="true"] {
+            background: var(--brand-light);
+            color: var(--brand-primary);
+            border-left-color: var(--brand-primary);
+        }
+        .sidebar-link:hover .icon-main { transform: scale(1.1); }
+        .nav-caret {
+            margin-left: auto;
+            font-size: .75rem;
+            opacity: .45;
+            transition: transform var(--transition), opacity var(--transition);
+        }
+        .sidebar-link[aria-expanded="true"] .nav-caret { transform: rotate(180deg); opacity: 1; }
+
+        .submenu { background: #fafbfc; border-top: 1px solid #f1f5f9; border-bottom: 1px solid #f1f5f9; padding: 6px 0; }
+        .submenu .sidebar-link {
+            padding: 8px 16px 8px 56px;
+            font-size: .82rem;
+            font-weight: 500;
+            border-left: 3px solid transparent;
+        }
+        .submenu .sidebar-link:hover { background: transparent; color: var(--brand-primary); }
+
+        /* ── MAIN ────────────────────────────────── */
+        .main-container { flex: 1; display: flex; flex-direction: column; overflow: hidden; min-width: 0; }
+        .content-area   { flex: 1; padding: 32px 40px; overflow-y: auto; }
+
+        /* ── COMPONENTS ──────────────────────────── */
+        .card-custom {
+            border: 1px solid var(--border);
+            border-radius: var(--radius-card);
+            box-shadow: var(--shadow-card);
+            background: var(--surface);
+            overflow: hidden;
+        }
+        .table-custom th {
+            background: #f8fafc;
+            text-transform: uppercase;
+            font-size: .72rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            letter-spacing: .6px;
+            padding: 15px 18px;
+            border-bottom: 2px solid var(--border);
+        }
+        .table-custom td {
+            padding: 14px 18px;
+            font-size: .88rem;
+            font-weight: 500;
+            border-bottom: 1px solid #f1f5f9;
+            vertical-align: middle;
+        }
+        .table-custom tbody tr { transition: background var(--transition); }
+        .table-custom tbody tr:hover { background: #fafcff; }
+        .table-custom tbody tr:last-child td { border-bottom: none; }
+
+        .search-container { position: relative; }
+        .search-container .fa-magnifying-glass {
+            position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+            color: #94a3b8; font-size: .85rem; pointer-events: none;
+        }
+        .search-container input {
+            padding-left: 38px;
+            border-radius: 50px;
+            border: 1px solid var(--border);
+            height: 40px;
+            font-size: .88rem;
+            min-width: 200px;
+            transition: border-color var(--transition), box-shadow var(--transition);
+        }
+        .search-container input:focus {
+            border-color: var(--brand-primary);
+            box-shadow: 0 0 0 3px rgba(37,99,235,.1);
+            outline: none;
+        }
+
+        .btn-primary-custom {
+            display: inline-flex; align-items: center; gap: 7px;
+            background: var(--brand-primary);
+            color: #fff;
+            font-weight: 600;
+            font-size: .88rem;
+            border: none;
+            border-radius: 50px;
+            padding: 0 24px;
+            height: 40px;
+            box-shadow: 0 4px 14px rgba(37,99,235,.28);
+            transition: all var(--transition);
+            cursor: pointer;
+        }
+        .btn-primary-custom:hover {
+            background: #1d4ed8;
+            box-shadow: 0 6px 18px rgba(37,99,235,.38);
+            transform: translateY(-1px);
+        }
+        .btn-primary-custom:active { transform: translateY(0); }
+
+        .badge-addition  { background: #dcfce7; color: #16a34a; padding: 3px 10px; border-radius: 20px; font-weight: 700; font-size: .75rem; }
+        .badge-deduction { background: #fee2e2; color: #dc2626; padding: 3px 10px; border-radius: 20px; font-weight: 700; font-size: .75rem; }
+        .link-attachment { color: var(--brand-primary); font-weight: 600; font-size: .85rem; text-decoration: none; }
+        .link-attachment:hover { text-decoration: underline; }
+
+        .footer-custom {
+            padding: 12px 40px;
+            font-size: .78rem;
+            color: #94a3b8;
+            font-weight: 500;
+            text-align: right;
+            border-top: 1px solid var(--border);
+            background: var(--surface);
+        }
+
+        /* ── MODAL ───────────────────────────────── */
+        .modal-content  { border: none; border-radius: var(--radius-card); box-shadow: 0 25px 60px rgba(0,0,0,.15); }
+        .modal-header   { padding: 22px 28px; border-bottom: 1px solid var(--border); }
+        .modal-body     { padding: 24px 28px; }
+        .modal-footer   { padding: 16px 28px; border-top: 1px solid var(--border); }
+        .form-label     { font-weight: 600; font-size: .85rem; color: var(--text-muted); margin-bottom: 6px; }
+        .form-control, .form-select {
+            border-radius: 10px; border: 1px solid var(--border);
+            font-size: .9rem; padding: 10px 14px;
+            transition: border-color var(--transition), box-shadow var(--transition);
+        }
+        .form-control:focus, .form-select:focus {
+            border-color: var(--brand-primary);
+            box-shadow: 0 0 0 3px rgba(37,99,235,.1);
+        }
+
+        /* ── TOAST ───────────────────────────────── */
+        #statusToast { border-radius: 12px; min-width: 260px; }
+
+        /* ── RESPONSIVE ──────────────────────────── */
+        @media (max-width: 991px) {
+            .sidebar { position: absolute; height: 100%; transform: translateX(-100%); }
+            .sidebar.mobile-show { transform: translateX(0); }
+            .content-area { padding: 20px 18px; }
+            .footer-custom { padding: 12px 18px; }
+            .badge-role, .badge-name { display: none; }
+            .badge-caret { display: none; }
+            .user-profile-badge { padding: 6px 10px; }
+        }
+    </style>
+</head>
+<body>
+
+<nav class="navbar navbar-custom sticky-top d-flex justify-content-between align-items-center">
+    <div class="d-flex align-items-center gap-3">
+        <button class="btn btn-link text-white p-0 fs-4 d-lg-none" onclick="toggleSidebar()" aria-label="Toggle sidebar">
+            <i class="fa-solid fa-bars-staggered"></i>
+        </button>
+        <a class="navbar-brand m-0" href="/">
+            <i class="fa-solid fa-layer-group me-2 fs-4"></i> HRMS Platform
+        </a>
+    </div>
+
+    <!-- ── Profile Dropdown ───────────────────── -->
+    <div class="profile-dropdown-wrapper" id="profileDropdownWrapper">
+
+        <div class="user-profile-badge" id="profileBadge"
+             onclick="toggleProfileDropdown()"
+             role="button"
+             aria-haspopup="true"
+             aria-expanded="false">
+            <div class="user-avatar"><i class="fa-solid fa-user"></i></div>
+            <div class="d-flex flex-column">
+                <span class="badge-role">Logged in as</span>
+                <span class="badge-name">{{ request.user.first_name|default:request.user.username|default:"System Admin" }}</span>
+            </div>
+            <i class="fa-solid fa-chevron-down badge-caret"></i>
+        </div>
+
+        <div class="profile-dropdown-menu" id="profileDropdownMenu" role="menu">
+
+            <!-- User info header -->
+            <div class="dd-header">
+                <div class="dd-avatar-lg"><i class="fa-solid fa-user"></i></div>
+                <div class="dd-fullname">{{ request.user.get_full_name|default:request.user.username|default:"System Admin" }}</div>
+                <div class="dd-username">@{{ request.user.username|default:"admin" }}</div>
+            </div>
+
+            <div class="dd-items">
+                <!-- My Profile -->
+                <a href="#" class="dd-item dd-profile" role="menuitem">
+                    <span class="dd-icon"><i class="fa-solid fa-id-card"></i></span>
+                    My Profile
+                </a>
+
+                <div class="dd-divider"></div>
+
+                <!-- Logout -->
+                <form method="POST" action="{% url 'logout' %}" style="margin:0">
+                    {% csrf_token %}
+                    <button type="submit" class="dd-item dd-logout" role="menuitem">
+                        <span class="dd-icon"><i class="fa-solid fa-right-from-bracket"></i></span>
+                        Logout
+                    </button>
+                </form>
+            </div>
+
+        </div>
+    </div>
+    <!-- ── /Profile Dropdown ──────────────────── -->
+
+</nav>
+
+<div class="wrapper">
+    <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+
+    <nav class="sidebar" id="mainSidebar">
+        <a href="{% url 'dashboard' %}" class="sidebar-link mt-3">
+            <i class="fa-solid fa-border-all icon-main"></i> Dashboard
+        </a>
+
+
+        <div class="sidebar-heading mt-2">Core Configuration</div>
+
+        <a class="sidebar-link" data-bs-toggle="collapse" href="#masterSubmenu" role="button" aria-expanded="false">
+            <i class="fa-solid fa-database icon-main"></i> Master Config
+            <i class="fa-solid fa-chevron-down nav-caret"></i>
+        </a>
+        <div class="collapse submenu" id="masterSubmenu">
+            <a href="#" class="sidebar-link" onclick="loadMasterData('Designation')">Designation</a>
+            <a href="#" class="sidebar-link" onclick="loadMasterData('Department')">Department</a>
+            <a href="#" class="sidebar-link" onclick="loadMasterData('Section')">Section</a>
+            <a href="#" class="sidebar-link" onclick="loadMasterData('PaymentHead')">Payment Head</a>
+            <a href="#" class="sidebar-link" onclick="loadMasterData('ProfessionalTax')">Professional Tax</a>
+            <a href="#" class="sidebar-link" onclick="loadMasterData('PayGrade')">Employee Grade</a>
+            <a href="#" class="sidebar-link" onclick="loadMasterData('PayBand')">Pay Band</a>
+            <a href="#" class="sidebar-link" onclick="loadMasterData('LoanHead')">Loan Head</a>
+            <a href="#" class="sidebar-link" onclick="loadMasterData('Allotment')">Allotment</a>
+        </div>
+
+        <div class="sidebar-heading mt-2">Workforce</div>
+
+        <a class="sidebar-link" data-bs-toggle="collapse" href="#employeeSubmenu" role="button" aria-expanded="true">
+            <i class="fa-solid fa-users icon-main"></i> Employees
+            <i class="fa-solid fa-chevron-down nav-caret"></i>
+        </a>
+        <div class="collapse show submenu" id="employeeSubmenu">
+            <a href="{% url 'add_employee' %}" class="sidebar-link"><i class="fa-solid fa-user-plus me-2"></i> Add Employee</a>
+            <a href="{% url 'employee_list' %}" class="sidebar-link"><i class="fa-solid fa-address-book me-2"></i> All Employees</a>
+        </div>
+
+        <div class="sidebar-heading mt-2">Operations</div>
+        <div class="sidebar-heading mt-2">Payroll Management</div>
+
+        <a class="sidebar-link" data-bs-toggle="collapse" href="#salarySubmenu" role="button" aria-expanded="false">
+            <i class="fa-solid fa-wallet icon-main"></i> Salary
+            <i class="fa-solid fa-chevron-down nav-caret"></i>
+        </a>
+
+        <div class="collapse submenu" id="salarySubmenu">
+            <a href="{% url 'make_salary_list' %}" class="sidebar-link">
+                <i class="fa-solid fa-calculator me-2"></i> Make Salary
+            </a>
+            <a href="#" class="sidebar-link">
+                <i class="fa-solid fa-file-invoice me-2"></i> Salary History
+            </a>
+            <a href="#" class="sidebar-link">
+                <i class="fa-solid fa-print me-2"></i> Bulk Pay slips
+            </a>
+        </div>
+        <a href="#" class="sidebar-link"><i class="fa-solid fa-chart-bar icon-main"></i> Report</a>
+        <a href="#" class="sidebar-link"><i class="fa-solid fa-calendar-check icon-main"></i> Schedule Report</a>
+        <a href="#" class="sidebar-link"><i class="fa-solid fa-file-invoice-dollar icon-main"></i> Pay Statement</a>
+    </nav>
+
+    <div class="main-container">
+        <main class="content-area" id="mainContent">
+            {% block content %}
+            <div class="text-center" style="margin-top:80px">
+                <div style="width:90px;height:90px;background:var(--brand-light);border-radius:20px;display:grid;place-items:center;margin:0 auto 22px;transform:rotate(-4deg);">
+                    <i class="fa-solid fa-sliders" style="font-size:2rem;color:var(--brand-primary);"></i>
+                </div>
+                <h2 class="fw-bold mb-2">System Hub</h2>
+                <p class="text-muted fs-5 mb-0">Select a module from the sidebar to manage your workforce and payroll.</p>
+            </div>
+            {% endblock %}
+        </main>
+        <footer class="footer-custom">
+            &copy; {% now "Y" %} HRMS Platform &mdash; Powered by Weblogic Infotech
+        </footer>
+    </div>
+</div>
+
+<!-- Master Modal -->
+<div class="modal fade" id="masterModal" tabindex="-1" aria-labelledby="modalTitle" aria-modal="true">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title fw-bold" id="modalTitle">Add Record</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body" id="dynamicFormBody"></div>
+            <div class="modal-footer justify-content-between">
+                <button class="btn btn-light fw-semibold px-4" style="border-radius:50px" data-bs-dismiss="modal">Cancel</button>
+                <div>
+                    <input type="hidden" id="currentMasterType" />
+                    <input type="hidden" id="currentRecordId" />
+                    <button class="btn btn-primary-custom" id="saveBtn" onclick="saveMaster()">
+                        <i class="fa-solid fa-floppy-disk"></i> Save Record
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Toast -->
+<div class="toast-container position-fixed bottom-0 end-0 p-4" style="z-index:2000">
+    <div id="statusToast" class="toast align-items-center text-white border-0 shadow-lg" role="alert" aria-live="assertive" aria-atomic="true">
+        <div class="d-flex p-2">
+            <div class="toast-body fw-semibold" id="toastMessage">Success!</div>
+            <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    /* ── CONFIG ─────────────────────────────────────── */
+    const MODEL_SCHEMAS = {
+        Designation:     { name: 'text' },
+        Department:      { name: 'text' },
+        Section:         { name: 'text', department_id: 'number' },
+        PayGrade:        { name: 'text', start_from: 'number', upto: 'number' },
+        PayBand:         { pay_band: 'text', from_amount: 'number', to_amount: 'number' },
+        PaymentHead:     { name: 'text', short_name: 'text', attachment: 'file', payment_type: ['ADDITION','DEDUCTION'], amount: 'number', amount_type: ['PERCENT','FIXED'] },
+        TaxHead:         { tax_amount: 'number', amount_type: ['PERCENT','FIXED'], starting_from: 'number', upto: 'number' },
+        ProfessionalTax: { salary_from: 'number', salary_upto: 'number', tax_amount: 'number' },
+        LoanHead:        { name: 'text' },
+        Allotment:       { order_no: 'text', amount: 'number', allotment_date: 'date', file: 'file' }
+    };
+
+    const HIDDEN_FIELDS_GLOBAL = new Set(['created_at', 'updated_at']);
+    const HIDDEN_FIELDS_MODEL  = { PaymentHead: ['amount_type'], TaxHead: ['amount_type'] };
+
+    /* ── BOOTSTRAP INSTANCES ─────────────────────── */
+    const masterModal = new bootstrap.Modal(document.getElementById('masterModal'));
+    const toastEl     = document.getElementById('statusToast');
+    const bsToast     = new bootstrap.Toast(toastEl, { delay: 3500 });
+    let currentTableData = [];
+
+    /* ── PROFILE DROPDOWN ────────────────────────── */
+    const profileBadge    = document.getElementById('profileBadge');
+    const dropdownMenu    = document.getElementById('profileDropdownMenu');
+    const dropdownWrapper = document.getElementById('profileDropdownWrapper');
+
+    function toggleProfileDropdown() {
+        dropdownMenu.classList.contains('open') ? closeProfileDropdown() : openProfileDropdown();
+    }
+    function openProfileDropdown() {
+        dropdownMenu.classList.add('open');
+        profileBadge.classList.add('open');
+        profileBadge.setAttribute('aria-expanded', 'true');
+    }
+    function closeProfileDropdown() {
+        dropdownMenu.classList.remove('open');
+        profileBadge.classList.remove('open');
+        profileBadge.setAttribute('aria-expanded', 'false');
+    }
+    // Close on outside click
+    document.addEventListener('click', e => { if (!dropdownWrapper.contains(e.target)) closeProfileDropdown(); });
+    // Close on Escape
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeProfileDropdown(); });
+
+    /* ── SIDEBAR ─────────────────────────────────── */
+    function toggleSidebar() {
+        document.getElementById('mainSidebar').classList.toggle('mobile-show');
+        document.getElementById('sidebarOverlay').classList.toggle('mobile-show');
+    }
+    function closeSidebarMobile() {
+        if (window.innerWidth <= 991) {
+            document.getElementById('mainSidebar').classList.remove('mobile-show');
+            document.getElementById('sidebarOverlay').classList.remove('mobile-show');
+        }
+    }
+
+    /* ── UTILITIES ───────────────────────────────── */
+    function formatLabel(str) {
+        return str.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+    }
+    function modelTitle(modelType) {
+        return formatLabel(modelType.replace(/([A-Z])/g, ' $1').trim());
+    }
+    function showToast(msg, ok = true) {
+        const icon = ok ? 'fa-circle-check' : 'fa-triangle-exclamation';
+        document.getElementById('toastMessage').innerHTML = `<i class="fa-solid ${icon} me-2"></i>${msg}`;
+        toastEl.style.background = ok ? '#10b981' : '#f43f5e';
+        bsToast.show();
+    }
+    function setLoading(el, title) {
+        el.innerHTML = `
+          <div class="d-flex flex-column align-items-center justify-content-center" style="min-height:300px;gap:14px">
+            <div class="spinner-border text-primary" role="status" style="width:42px;height:42px"></div>
+            <p class="text-muted fw-semibold mb-0">Synchronising ${title}…</p>
+          </div>`;
+    }
+
+    /* ── TABLE SEARCH ────────────────────────────── */
+    function filterTable() {
+        const q   = document.getElementById('tableSearch').value.toLowerCase();
+        const tbl = document.getElementById('masterDataTable');
+        if (!tbl) return;
+        [...tbl.querySelectorAll('tbody tr')].forEach(tr => {
+            tr.style.display = tr.textContent.toLowerCase().includes(q) ? '' : 'none';
+        });
+    }
+
+    /* ── LOAD TABLE ──────────────────────────────── */
+    function loadMasterData(modelType) {
+        closeSidebarMobile();
+        const area  = document.getElementById('mainContent');
+        const title = modelTitle(modelType);
+        setLoading(area, title);
+
+        fetch(`/masters/api/list/${modelType}/`)
+            .then(r => r.json())
+            .then(data => {
+                if (!data.success) {
+                    area.innerHTML = `<div class="alert alert-danger m-4 rounded-4 border-0 p-4"><i class="fa-solid fa-circle-exclamation me-2"></i>${data.error}</div>`;
+                    return;
+                }
+                currentTableData = data.records;
+                renderTable(area, modelType, title, data.records);
+            })
+            .catch(() => {
+                area.innerHTML = `<div class="alert alert-danger m-4 rounded-4 border-0 p-4"><i class="fa-solid fa-wifi me-2"></i>Network error. Please try again.</div>`;
+            });
+    }
+
+    function renderTable(area, modelType, title, records) {
+            const hiddenExtra = new Set(HIDDEN_FIELDS_MODEL[modelType] || []);
+            
+            // MODIFIED: Added logic to exclude department_id specifically for Section
+            const headers = records.length
+                ? Object.keys(records[0]).filter(h => {
+                    const isGlobalHidden = HIDDEN_FIELDS_GLOBAL.has(h);
+                    const isModelHidden = hiddenExtra.has(h);
+                    const isSectionDeptId = (modelType === 'Section' && h === 'department_id');
+                    return !isGlobalHidden && !isModelHidden && !isSectionDeptId;
+                })
+                : [];
+
+            let rows = '';
+            if (!records.length) {
+                rows = `<tr><td colspan="100" class="text-center py-5 text-muted fw-semibold">
+                        <i class="fa-solid fa-inbox me-2 fs-4 d-block mb-2"></i>No records found
+                        </td></tr>`;
+            } else {
+                records.forEach((row, i) => {
+                    rows += `<tr><td class="text-center text-muted small fw-bold">#${i + 1}</td>`;
+                    headers.forEach(h => {
+                        let v = (row[h] !== null && row[h] !== '') ? row[h] : '—';
+                        if (h === 'payment_type') {
+                            const cls = String(v).toUpperCase() === 'ADDITION' ? 'badge-addition' : 'badge-deduction';
+                            v = `<span class="${cls}">${v}</span>`;
+                        } else if (h === 'attachment' || h === 'file') {
+                            v = v !== '—' ? `<a href="/media/${v}" target="_blank" class="link-attachment"><i class="fa-solid fa-download me-1"></i>View</a>` : '—';
+                        } else if (h === 'amount' || h === 'tax_amount') {
+                            const pct = row['amount_type'] && String(row['amount_type']).toUpperCase() === 'PERCENT';
+                            v = `<span class="fw-bold" style="color:var(--brand-primary)">${parseFloat(v)}${pct ? '%' : ''}</span>`;
+                        }
+                        rows += `<td>${v}</td>`;
+                    });
+                    rows += `<td class="text-center">
+                        <button class="btn btn-sm btn-light fw-semibold border text-primary"
+                                onclick="editMasterData('${modelType}',${row.id})" title="Edit">
+                            <i class="fa-solid fa-pen"></i>
+                        </button></td></tr>`;
+                });
+            }
+
+            area.innerHTML = `
+            <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
+                <h3 class="m-0 fw-bold">${title}</h3>
+                <div class="d-flex gap-3 align-items-center flex-wrap">
+                <div class="search-container">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="text" id="tableSearch" class="form-control" placeholder="Search…" oninput="filterTable()">
+                </div>
+                <button class="btn btn-primary-custom" onclick="openMasterModal('${modelType}')">
+                    <i class="fa-solid fa-plus"></i> Add New
+                </button>
+                </div>
+            </div>
+            <div class="card card-custom">
+                <div class="table-responsive">
+                <table class="table table-hover table-custom mb-0" id="masterDataTable">
+                    <thead><tr>
+                    <th class="text-center" style="width:50px">#</th>
+                    ${headers.map(h => `<th>${formatLabel(h)}</th>`).join('')}
+                    <th class="text-center" style="width:80px">Action</th>
+                    </tr></thead>
+                    <tbody>${rows}</tbody>
+                </table>
+                </div>
+            </div>`;
+        }
+
+
+
+    /* ── MODAL ───────────────────────────────────── */
+    function buildForm(modelType, record = null) {
+            const schema = MODEL_SCHEMAS[modelType];
+            return Object.entries(schema).map(([field, type]) => {
+                // MODIFIED: Skip Department ID field specifically for Section module
+                if (modelType === 'Section' && field === 'department_id') {
+                    return ''; 
+                }
+
+                let input;
+                if (type === 'textarea') {
+                    input = `<textarea class="form-control" id="${field}" rows="3">${record?.[field] ?? ''}</textarea>`;
+                } else if (type === 'file') {
+                    input = `<input type="file" class="form-control" id="${field}" />`;
+                } else if (Array.isArray(type)) {
+                    const opts = type.map(o => `<option value="${o}"${record?.[field] === o ? ' selected' : ''}>${o}</option>`).join('');
+                    input = `<select class="form-select" id="${field}">${opts}</select>`;
+                } else {
+                    const val = record?.[field] ?? '';
+                    input = `<input type="${type}" class="form-control" id="${field}" value="${val}" required />`;
+                }
+                return `<div class="mb-3"><label class="form-label" for="${field}">${formatLabel(field)}</label>${input}</div>`;
+            }).join('');
+        }
+
+    function openMasterModal(modelType, record = null) {
+        document.getElementById('currentMasterType').value = modelType;
+        document.getElementById('currentRecordId').value   = record?.id ?? '';
+        document.getElementById('modalTitle').textContent  = (record ? 'Edit ' : 'Add ') + modelTitle(modelType);
+        document.getElementById('dynamicFormBody').innerHTML = buildForm(modelType, record);
+        masterModal.show();
+    }
+
+    function editMasterData(modelType, id) {
+        openMasterModal(modelType, currentTableData.find(r => r.id === id));
+    }
+
+    /* ── SAVE ────────────────────────────────────── */
+    function saveMaster() {
+        const modelType = document.getElementById('currentMasterType').value;
+        const recordId  = document.getElementById('currentRecordId').value;
+        const schema    = MODEL_SCHEMAS[modelType];
+        const fd        = new FormData();
+
+        fd.append('model_type', modelType);
+        if (recordId) fd.append('id', recordId);
+
+        for (const [field, type] of Object.entries(schema)) {
+            const el = document.getElementById(field);
+            if (!el) continue;
+            if (type === 'file') { if (el.files[0]) fd.append(field, el.files[0]); }
+            else fd.append(field, el.value);
+        }
+
+        const saveBtn = document.getElementById('saveBtn');
+        if (saveBtn) { saveBtn.disabled = true; saveBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Saving…'; }
+
+        fetch('/masters/api/save/', {
+            method: 'POST',
+            headers: { 'X-CSRFToken': '{{ csrf_token }}' },
+            body: fd
+        })
+        .then(r => r.json())
+        .then(data => {
+            if (data.success) { masterModal.hide(); showToast(data.message); loadMasterData(modelType); }
+            else showToast(data.error, false);
+        })
+        .catch(() => showToast('Network error. Please try again.', false))
+        .finally(() => {
+            if (saveBtn) { saveBtn.disabled = false; saveBtn.innerHTML = '<i class="fa-solid fa-floppy-disk"></i> Save Record'; }
+        });
+    }
+</script>
+</body>
+</html>

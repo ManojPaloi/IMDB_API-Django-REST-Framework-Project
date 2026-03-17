@@ -1,0 +1,735 @@
+{% extends "base/base.html" %}
+{% load static %}
+
+{% block content %}
+
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+
+<style>
+:root {
+    --brand-primary:  #2563eb;
+    --brand-hover:    #1d4ed8;
+    --brand-light:    #eff6ff;
+    --success:        #16a34a;
+    --success-light:  #dcfce7;
+    --danger:         #dc2626;
+    --danger-hover:   #b91c1c;
+    --danger-light:   #fee2e2;
+    --neutral-50:     #f8fafc;
+    --neutral-100:    #f1f5f9;
+    --neutral-200:    #e2e8f0;
+    --neutral-400:    #94a3b8;
+    --neutral-600:    #475569;
+    --neutral-800:    #1e293b;
+    --radius-sm:      8px;
+    --radius-md:      12px;
+    --radius-lg:      16px;
+    --radius-xl:      20px;
+    --shadow-card:    0 1px 3px rgba(0,0,0,.06), 0 4px 16px rgba(0,0,0,.06);
+    --shadow-hover:   0 8px 24px rgba(0,0,0,.12);
+    --shadow-drop:    0 16px 40px rgba(0,0,0,.14);
+    --font-main:      'IBM Plex Sans', sans-serif;
+    --font-mono:      'IBM Plex Mono', monospace;
+    --transition:     all .22s cubic-bezier(.4,0,.2,1);
+}
+* { box-sizing: border-box; }
+body { font-family: var(--font-main); background: var(--neutral-50); margin: 0; }
+
+/* ── PAGE ── */
+.el-page { padding: 28px 24px; }
+
+/* ── HEADER ── */
+.el-header { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:16px; margin-bottom:28px; }
+.el-header-title { font-size:1.35rem; font-weight:800; color:var(--neutral-800); letter-spacing:-.3px; }
+.el-header-sub   { font-size:.8rem; color:var(--neutral-400); font-weight:500; margin-top:2px; }
+
+/* ── STATS ── */
+.stats-row { display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:16px; margin-bottom:24px; }
+.stat-card { background:#fff; border:1px solid var(--neutral-200); border-radius:var(--radius-lg); padding:20px 22px; display:flex; align-items:center; gap:16px; box-shadow:var(--shadow-card); transition:var(--transition); }
+.stat-card:hover { transform:translateY(-3px); box-shadow:var(--shadow-hover); }
+.stat-icon { width:48px; height:48px; border-radius:var(--radius-md); display:flex; align-items:center; justify-content:center; font-size:1.2rem; flex-shrink:0; }
+.stat-icon.blue  { background:var(--brand-light);  color:var(--brand-primary); }
+.stat-icon.green { background:var(--success-light); color:var(--success); }
+.stat-icon.red   { background:var(--danger-light);  color:var(--danger); }
+.stat-val { font-size:1.6rem; font-weight:800; color:var(--neutral-800); line-height:1; }
+.stat-lbl { font-size:.7rem; font-weight:700; color:var(--neutral-400); text-transform:uppercase; letter-spacing:.8px; margin-top:4px; }
+
+/* ── FILTER BAR ── */
+.filter-bar { background:#fff; border:1px solid var(--neutral-200); border-radius:var(--radius-lg); padding:18px 22px; margin-bottom:20px; box-shadow:var(--shadow-card); }
+.filter-bar .form-control,
+.filter-bar .form-select { border:1px solid var(--neutral-200); border-radius:var(--radius-sm); font-size:.875rem; font-family:var(--font-main); font-weight:500; color:var(--neutral-800); background:var(--neutral-50); padding:9px 14px; transition:var(--transition); }
+.filter-bar .form-control:focus,
+.filter-bar .form-select:focus { border-color:var(--brand-primary); box-shadow:0 0 0 3px rgba(37,99,235,.12); background:#fff; outline:none; }
+
+/* ── SEARCH WRAP ── */
+.search-wrap { position:relative; }
+.search-icon { position:absolute; left:12px; top:50%; transform:translateY(-50%); color:var(--neutral-400); font-size:.85rem; pointer-events:none; z-index:2; }
+.search-wrap .form-control { padding-left:36px; padding-right:36px; }
+.search-spinner { position:absolute; right:12px; top:50%; transform:translateY(-50%); width:16px; height:16px; border:2px solid var(--neutral-200); border-top-color:var(--brand-primary); border-radius:50%; animation:spin .6s linear infinite; display:none; }
+.search-spinner.show { display:block; }
+@keyframes spin { to { transform:translateY(-50%) rotate(360deg); } }
+
+/* ── AUTOCOMPLETE DROPDOWN ── */
+.ac-dropdown { position:absolute; top:calc(100% + 6px); left:0; right:0; background:#fff; border:1px solid var(--neutral-200); border-radius:var(--radius-md); box-shadow:var(--shadow-drop); z-index:1050; max-height:300px; overflow-y:auto; display:none; scrollbar-width:thin; scrollbar-color:var(--neutral-200) transparent; }
+.ac-dropdown.open { display:block; }
+.ac-dropdown::-webkit-scrollbar { width:5px; }
+.ac-dropdown::-webkit-scrollbar-thumb { background:var(--neutral-200); border-radius:99px; }
+.ac-header { padding:7px 14px 5px; font-size:.62rem; font-weight:800; color:var(--neutral-400); text-transform:uppercase; letter-spacing:1px; border-bottom:1px solid var(--neutral-100); }
+.ac-item { display:flex; align-items:center; gap:12px; padding:10px 14px; cursor:pointer; border-bottom:1px solid var(--neutral-100); transition:background .12s; user-select:none; }
+.ac-item:last-child { border-bottom:none; }
+.ac-item:hover, .ac-item.ac-active { background:var(--brand-light); }
+.ac-avatar { width:34px; height:34px; border-radius:8px; object-fit:cover; border:2px solid var(--neutral-100); flex-shrink:0; }
+.ac-info { flex:1; min-width:0; }
+.ac-name { font-size:.82rem; font-weight:700; color:var(--neutral-800); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.ac-name mark { background:none; color:var(--brand-primary); font-weight:800; padding:0; }
+.ac-sub  { font-size:.68rem; color:var(--neutral-400); font-weight:500; margin-top:1px; }
+.ac-sub  mark { background:none; color:var(--brand-primary); font-weight:700; padding:0; }
+.ac-badge { font-family:var(--font-mono); background:var(--brand-light); color:var(--brand-primary); border:1px solid #bfdbfe; border-radius:5px; padding:2px 8px; font-size:.66rem; font-weight:600; flex-shrink:0; white-space:nowrap; }
+.ac-badge mark { background:none; color:var(--brand-hover); font-weight:800; padding:0; }
+.ac-empty { padding:20px 16px; text-align:center; font-size:.82rem; color:var(--neutral-400); }
+.ac-empty i { display:block; font-size:1.3rem; margin-bottom:6px; color:var(--neutral-200); }
+
+/* ── BUTTONS ── */
+.btn-apply { background:var(--brand-primary); color:#fff; border:none; border-radius:var(--radius-sm); font-weight:700; font-size:.85rem; padding:9px 22px; cursor:pointer; transition:var(--transition); font-family:var(--font-main); }
+.btn-apply:hover { background:var(--brand-hover); }
+.btn-clear { background:transparent; border:1px solid var(--neutral-200); border-radius:var(--radius-sm); color:var(--neutral-600); font-weight:600; font-size:.82rem; padding:9px 18px; text-decoration:none; transition:var(--transition); font-family:var(--font-main); display:inline-flex; align-items:center; justify-content:center; }
+.btn-clear:hover { background:var(--neutral-100); color:var(--neutral-800); }
+
+/* ── TABLE CARD ── */
+.table-card { background:#fff; border:1px solid var(--neutral-200); border-radius:var(--radius-lg); box-shadow:var(--shadow-card); overflow:hidden; }
+.table-card-header { display:flex; align-items:center; justify-content:space-between; padding:16px 24px; border-bottom:1px solid var(--neutral-100); }
+.table-card-title { font-weight:800; font-size:.95rem; color:var(--neutral-800); }
+.table-count-badge { background:var(--brand-light); color:var(--brand-primary); border-radius:50px; font-size:.72rem; font-weight:800; padding:3px 12px; letter-spacing:.3px; }
+
+/* ── TABLE ── */
+.el-table { width:100%; border-collapse:collapse; }
+.el-table thead th { background:var(--neutral-50); padding:14px 20px; font-size:.68rem; font-weight:800; color:var(--neutral-400); text-transform:uppercase; letter-spacing:1.1px; border-bottom:2px solid var(--neutral-100); white-space:nowrap; }
+.el-table tbody tr { border-bottom:1px solid var(--neutral-100); transition:background .15s, opacity .3s, transform .3s; }
+.el-table tbody tr:last-child { border-bottom:none; }
+.el-table tbody tr:hover { background:var(--neutral-50); }
+.el-table td { padding:14px 20px; vertical-align:middle; }
+
+/* ── PROFILE CELL ── */
+.profile-cell { display:flex; align-items:center; gap:12px; }
+.profile-avatar { width:40px; height:40px; border-radius:10px; object-fit:cover; border:2px solid var(--neutral-100); flex-shrink:0; }
+.profile-name { font-weight:700; font-size:.875rem; color:var(--neutral-800); line-height:1.3; }
+.profile-email { font-size:.73rem; color:var(--neutral-400); font-weight:500; }
+
+/* ── ID BADGE ── */
+.id-badge { font-family:var(--font-mono); background:var(--brand-light); color:var(--brand-primary); border:1px solid #bfdbfe; border-radius:6px; padding:3px 10px; font-size:.75rem; font-weight:500; white-space:nowrap; }
+
+/* ── DESIGNATION ── */
+.desig-name { font-weight:700; font-size:.85rem; color:var(--neutral-800); }
+.desig-dept { font-size:.72rem; color:var(--neutral-400); font-weight:600; text-transform:uppercase; letter-spacing:.5px; margin-top:2px; }
+
+/* ── STATUS PILLS ── */
+.status-pill { display:inline-flex; align-items:center; gap:5px; padding:5px 13px; border-radius:50px; font-size:.68rem; font-weight:800; letter-spacing:.5px; text-transform:uppercase; white-space:nowrap; }
+.pill-active   { background:var(--success-light); color:var(--success); border:1px solid #bbf7d0; }
+.pill-inactive { background:var(--danger-light);  color:var(--danger);  border:1px solid #fecaca; }
+
+/* ── ACTION BUTTONS ── */
+.action-group { display:flex; align-items:center; justify-content:flex-end; gap:6px; }
+.btn-edit { display:inline-flex; align-items:center; gap:5px; background:var(--neutral-50); border:1px solid var(--neutral-200); color:var(--neutral-600); font-weight:700; font-size:.78rem; border-radius:var(--radius-sm); padding:7px 14px; text-decoration:none; transition:var(--transition); font-family:var(--font-main); }
+.btn-edit:hover { background:var(--brand-primary); color:#fff; border-color:var(--brand-primary); }
+.btn-icon { width:34px; height:34px; display:inline-flex; align-items:center; justify-content:center; background:var(--neutral-50); border:1px solid var(--neutral-200); border-radius:var(--radius-sm); color:var(--neutral-400); font-size:.85rem; cursor:pointer; transition:var(--transition); flex-shrink:0; }
+.btn-icon.shield:hover { background:var(--neutral-800); color:#fff; border-color:var(--neutral-800); }
+.btn-icon.trash:hover  { background:var(--danger); color:#fff; border-color:var(--danger); }
+
+/* ── EMPTY STATE ── */
+.empty-state { padding:60px 24px; text-align:center; }
+.empty-state i { font-size:2.5rem; color:var(--neutral-200); margin-bottom:16px; display:block; }
+.empty-state h5 { font-weight:800; color:var(--neutral-400); font-size:.95rem; }
+.empty-state p  { font-size:.82rem; color:var(--neutral-400); }
+
+/* ── MODALS ── */
+.modal-content { border:none !important; border-radius:var(--radius-xl) !important; box-shadow:0 20px 60px rgba(0,0,0,.18) !important; font-family:var(--font-main); overflow:hidden; }
+.modal-hdr { padding:20px 24px; display:flex; align-items:center; justify-content:space-between; }
+.modal-hdr.dark { background:var(--neutral-800); }
+.modal-hdr.red  { background:var(--danger); }
+.modal-hdr h6 { color:#fff; font-weight:800; font-size:.95rem; margin:0; }
+.modal-close-btn { background:rgba(255,255,255,.15); border:none; width:30px; height:30px; border-radius:8px; color:#fff; cursor:pointer; font-size:.85rem; display:flex; align-items:center; justify-content:center; transition:var(--transition); }
+.modal-close-btn:hover { background:rgba(255,255,255,.28); }
+.modal-bdy { padding:28px 24px; }
+
+/* Status modal */
+.modal-profile { text-align:center; margin-bottom:24px; }
+.modal-avatar  { width:72px; height:72px; border-radius:14px; object-fit:cover; border:3px solid var(--neutral-100); margin-bottom:12px; }
+.modal-emp-name { font-weight:800; font-size:1rem; color:var(--neutral-800); }
+.modal-emp-id   { font-size:.78rem; color:var(--neutral-400); font-family:var(--font-mono); margin-top:4px; }
+.status-toggle-wrap { display:flex; align-items:center; background:var(--neutral-100); border-radius:var(--radius-md); padding:4px; margin-bottom:24px; }
+.status-toggle-wrap input[type="radio"] { display:none; }
+.status-toggle-wrap label { flex:1; text-align:center; padding:10px 0; border-radius:9px; font-size:.8rem; font-weight:700; color:var(--neutral-400); cursor:pointer; transition:var(--transition); display:flex; align-items:center; justify-content:center; gap:6px; user-select:none; }
+#modal-status-active:checked   + label { background:#fff; color:var(--success); box-shadow:0 1px 4px rgba(0,0,0,.1); }
+#modal-status-inactive:checked + label { background:#fff; color:var(--danger);  box-shadow:0 1px 4px rgba(0,0,0,.1); }
+.current-status-info { background:var(--neutral-50); border:1px solid var(--neutral-200); border-radius:var(--radius-md); padding:12px 16px; margin-bottom:20px; display:flex; align-items:center; gap:10px; font-size:.82rem; color:var(--neutral-600); font-weight:500; }
+
+/* Delete modal */
+.delete-profile-row { display:flex; align-items:center; gap:14px; background:var(--neutral-50); border:1px solid var(--neutral-200); border-radius:var(--radius-md); padding:14px 16px; margin-bottom:16px; }
+.delete-profile-row img { width:44px; height:44px; border-radius:10px; object-fit:cover; border:2px solid var(--neutral-200); flex-shrink:0; }
+.dp-name { font-weight:700; font-size:.9rem; color:var(--neutral-800); }
+.dp-id   { font-size:.72rem; color:var(--neutral-400); font-family:var(--font-mono); margin-top:2px; }
+.delete-warning-box { background:var(--danger-light); border:1px solid #fecaca; border-radius:var(--radius-md); padding:14px 16px; margin-bottom:24px; display:flex; align-items:flex-start; gap:12px; }
+.delete-warning-box i { color:var(--danger); font-size:1rem; margin-top:2px; flex-shrink:0; }
+.delete-warning-box p { margin:0; font-size:.81rem; color:var(--neutral-800); font-weight:500; line-height:1.55; }
+.delete-warning-box strong { color:var(--danger); }
+
+/* Modal footer */
+.modal-foot { display:flex; gap:10px; }
+.modal-foot .btn-cancel { flex:1; padding:11px; background:var(--neutral-100); border:1px solid var(--neutral-200); border-radius:var(--radius-md); font-weight:700; font-size:.85rem; color:var(--neutral-600); cursor:pointer; transition:var(--transition); font-family:var(--font-main); }
+.modal-foot .btn-cancel:hover { background:var(--neutral-200); }
+.modal-foot .btn-confirm-status { flex:1; padding:11px; background:var(--brand-primary); border:none; border-radius:var(--radius-md); font-weight:700; font-size:.85rem; color:#fff; cursor:pointer; transition:var(--transition); font-family:var(--font-main); }
+.modal-foot .btn-confirm-status:hover { background:var(--brand-hover); }
+.modal-foot .btn-confirm-delete { flex:1; padding:11px; background:var(--danger); border:none; border-radius:var(--radius-md); font-weight:700; font-size:.85rem; color:#fff; cursor:pointer; transition:var(--transition); font-family:var(--font-main); display:flex; align-items:center; justify-content:center; gap:7px; }
+.modal-foot .btn-confirm-delete:hover { background:var(--danger-hover); }
+.modal-foot .btn-confirm-delete:disabled { opacity:.65; cursor:not-allowed; }
+
+/* ── TOAST ── */
+.el-toast { position:fixed; bottom:28px; right:28px; z-index:9999; background:var(--neutral-800); color:#fff; border-radius:var(--radius-md); padding:14px 20px; font-size:.85rem; font-weight:600; font-family:var(--font-main); display:flex; align-items:center; gap:10px; box-shadow:0 8px 24px rgba(0,0,0,.18); opacity:0; transform:translateY(12px); transition:opacity .3s,transform .3s; pointer-events:none; min-width:260px; }
+.el-toast.show { opacity:1; transform:translateY(0); }
+.el-toast.success i { color:#4ade80; }
+.el-toast.error   i { color:#f87171; }
+</style>
+
+
+<!-- ════════════════════════════════════════════════════
+     PAGE
+════════════════════════════════════════════════════ -->
+<div class="el-page">
+
+    <!-- HEADER -->
+    <div class="el-header">
+        <div>
+            <div class="el-header-title">Workforce Directory</div>
+            <div class="el-header-sub">Manage employee records, payroll status &amp; permissions</div>
+        </div>
+        <a href="{% url 'add_employee' %}" class="btn-apply"
+           style="text-decoration:none; display:inline-flex; align-items:center; gap:6px;">
+            <i class="fa-solid fa-user-plus"></i> Add Employee
+        </a>
+    </div>
+
+    <!-- STATS -->
+    <div class="stats-row">
+        <div class="stat-card">
+            <div class="stat-icon blue"><i class="fa-solid fa-users"></i></div>
+            <div>
+                <div class="stat-val">{{ total_count }}</div>
+                <div class="stat-lbl">Total Strength</div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon green"><i class="fa-solid fa-user-check"></i></div>
+            <div>
+                <div class="stat-val">{{ active_count }}</div>
+                <div class="stat-lbl">Active On-Roll</div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon red"><i class="fa-solid fa-user-xmark"></i></div>
+            <div>
+                <div class="stat-val">{{ total_count|add:"-"|add:active_count }}</div>
+                <div class="stat-lbl">Inactive Off-Roll</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- FILTER BAR -->
+    <div class="filter-bar">
+        <form method="GET" id="filterForm" class="row g-3 align-items-center">
+
+            <!-- SEARCH -->
+            <div class="col-xl-5 col-lg-4 col-md-12">
+                <div class="search-wrap">
+                    <i class="fa-solid fa-magnifying-glass search-icon"></i>
+                    <input
+                        type="text"
+                        name="search"
+                        id="searchInput"
+                        class="form-control"
+                        placeholder="Search name, CPF / GPF ID, department…"
+                        value="{{ request.GET.search }}"
+                        autocomplete="off">
+                    <div class="search-spinner" id="searchSpinner"></div>
+                    <div class="ac-dropdown" id="acDropdown"></div>
+                </div>
+            </div>
+
+            <!-- DEPT -->
+            <div class="col-xl-3 col-lg-4 col-md-6">
+                <select name="dept" class="form-select" onchange="this.form.submit()">
+                    <option value="">All Departments</option>
+                    {% for d in departments %}
+                        <option value="{{ d.id }}" {% if request.GET.dept == d.id|stringformat:"i" %}selected{% endif %}>
+                            {{ d.name }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="col-xl-2 col-lg-2 col-md-3">
+                <button type="submit" class="btn-apply w-100">Apply</button>
+            </div>
+            <div class="col-xl-2 col-lg-2 col-md-3">
+                <a href="{% url 'employee_list' %}" class="btn-clear w-100">Clear</a>
+            </div>
+        </form>
+    </div>
+
+    <!-- TABLE CARD -->
+    <div class="table-card">
+        <div class="table-card-header">
+            <span class="table-card-title">Employee Records</span>
+            <span class="table-count-badge" id="shownCount">{{ employees|length }} Shown</span>
+        </div>
+
+        <div class="table-responsive">
+            <table class="el-table">
+                <thead>
+                    <tr>
+                        <th style="padding-left:24px;">Workforce Profile</th>
+                        <th>CPF / GPF ID</th>
+                        <th>Designation &amp; Unit</th>
+                        <th style="text-align:center;">Payroll Status</th>
+                        <th style="text-align:right; padding-right:24px;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="empTableBody">
+                    {% for emp in employees %}
+                    <tr id="emp-row-{{ emp.id }}">
+
+                        <!-- Profile -->
+                        <td style="padding-left:24px;">
+                            <div class="profile-cell">
+                                <img class="profile-avatar"
+                                     src="{% if emp.image %}{{ emp.image.url }}{% else %}https://ui-avatars.com/api/?name={{ emp.first_name }}&background=eff6ff&color=2563eb&bold=true{% endif %}"
+                                     alt="{{ emp.first_name }}">
+                                <div>
+                                    <div class="profile-name">{{ emp.first_name }} {{ emp.surname_name }}</div>
+                                    <div class="profile-email">{{ emp.email|default:"—" }}</div>
+                                </div>
+                            </div>
+                        </td>
+
+                        <!-- ID -->
+                        <td><span class="id-badge">{{ emp.employee_id }}</span></td>
+
+                        <!-- Designation -->
+                        <td>
+                            <div class="desig-name">{{ emp.designation.name }}</div>
+                            <div class="desig-dept">{{ emp.department.name }}</div>
+                        </td>
+
+                        <!-- Status -->
+                        <td style="text-align:center;">
+                            <span class="status-pill {% if emp.is_active %}pill-active{% else %}pill-inactive{% endif %}"
+                                  id="pill-{{ emp.id }}">
+                                {% if emp.is_active %}
+                                    <i class="fa-solid fa-circle-check"></i> On-Roll
+                                {% else %}
+                                    <i class="fa-solid fa-circle-pause"></i> Off-Roll
+                                {% endif %}
+                            </span>
+                        </td>
+
+                        <!-- Actions -->
+                        <td style="text-align:right; padding-right:24px;">
+                            <div class="action-group">
+                                <a href="{% url 'edit_employee' emp.id %}" class="btn-edit">
+                                    <i class="fa-solid fa-user-pen"></i> Edit
+                                </a>
+                                <!-- Toggle Status -->
+                                <button class="btn-icon shield" title="Toggle Payroll Status"
+                                    data-id="{{ emp.id }}"
+                                    data-name="{{ emp.first_name }} {{ emp.surname_name }}"
+                                    data-empid="{{ emp.employee_id }}"
+                                    data-status="{% if emp.is_active %}active{% else %}inactive{% endif %}"
+                                    data-avatar="{% if emp.image %}{{ emp.image.url }}{% else %}https://ui-avatars.com/api/?name={{ emp.first_name }}&background=eff6ff&color=2563eb&bold=true{% endif %}"
+                                    data-url="{% url 'toggle_status' emp.id %}"
+                                    onclick="openStatusModal(this)">
+                                    <i class="fa-solid fa-shield-halved"></i>
+                                </button>
+                                <!-- Delete -->
+                                <button class="btn-icon trash" title="Delete Employee"
+                                    data-id="{{ emp.id }}"
+                                    data-name="{{ emp.first_name }} {{ emp.surname_name }}"
+                                    data-empid="{{ emp.employee_id }}"
+                                    data-avatar="{% if emp.image %}{{ emp.image.url }}{% else %}https://ui-avatars.com/api/?name={{ emp.first_name }}&background=eff6ff&color=2563eb&bold=true{% endif %}"
+                                    data-url="{% url 'delete_employee' emp.id %}"
+                                    onclick="openDeleteModal(this)">
+                                    <i class="fa-solid fa-trash-can"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% if not employees %}
+        <div class="empty-state" id="emptyState">
+            <i class="fa-solid fa-user-slash"></i>
+            <h5>No Workforce Records Found</h5>
+            <p>Try adjusting your search or department filter.</p>
+        </div>
+        {% endif %}
+    </div>
+
+</div><!-- /el-page -->
+
+
+<!-- ══════════════════════════════════════════════════
+     EMPLOYEE JSON  (all employees — for autocomplete)
+══════════════════════════════════════════════════ -->
+<script id="empJSON" type="application/json">
+[{% for emp in employees_all %}{"id":{{ emp.id }},"name":"{{ emp.first_name|escapejs }} {{ emp.surname_name|escapejs }}","emp_id":"{{ emp.employee_id|escapejs }}","dept":"{{ emp.department.name|escapejs }}","desig":"{{ emp.designation.name|escapejs }}","avatar":"{% if emp.image %}{{ emp.image.url }}{% else %}https://ui-avatars.com/api/?name={{ emp.first_name|urlencode }}&background=eff6ff&color=2563eb&bold=true{% endif %}"}{% if not forloop.last %},{% endif %}{% endfor %}]
+</script>
+
+
+<!-- ══════════════════════════════════════════════════
+     STATUS MODAL
+══════════════════════════════════════════════════ -->
+<div class="modal fade" id="statusModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" style="max-width:400px;">
+        <div class="modal-content">
+            <div class="modal-hdr dark">
+                <h6><i class="fa-solid fa-shield-halved me-2"></i>Update Payroll Status</h6>
+                <button class="modal-close-btn" data-bs-dismiss="modal"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="modal-bdy">
+                <div class="modal-profile">
+                    <img id="sm-avatar" class="modal-avatar" src="" alt="">
+                    <div id="sm-name"  class="modal-emp-name">—</div>
+                    <div id="sm-empid" class="modal-emp-id">—</div>
+                </div>
+                <div class="current-status-info">
+                    <i class="fa-solid fa-circle-info" style="color:var(--brand-primary);"></i>
+                    <span id="sm-current">—</span>
+                </div>
+                <form id="statusForm" method="POST" action="">
+                    {% csrf_token %}
+                    <div class="status-toggle-wrap">
+                        <input type="radio" name="status" value="active"   id="modal-status-active">
+                        <label for="modal-status-active"><i class="fa-solid fa-circle-check"></i> Set Active</label>
+                        <input type="radio" name="status" value="inactive" id="modal-status-inactive">
+                        <label for="modal-status-inactive"><i class="fa-solid fa-circle-pause"></i> Set Inactive</label>
+                    </div>
+                    <div class="modal-foot">
+                        <button type="button" class="btn-cancel" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn-confirm-status">
+                            <i class="fa-solid fa-floppy-disk me-1"></i> Update Status
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════════════
+     DELETE MODAL
+══════════════════════════════════════════════════ -->
+<div class="modal fade" id="deleteModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" style="max-width:420px;">
+        <div class="modal-content">
+            <div class="modal-hdr red">
+                <h6><i class="fa-solid fa-triangle-exclamation me-2"></i>Delete Employee</h6>
+                <button class="modal-close-btn" data-bs-dismiss="modal"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="modal-bdy">
+                <div class="delete-profile-row">
+                    <img id="dm-avatar" src="" alt="">
+                    <div>
+                        <div class="dp-name" id="dm-name">—</div>
+                        <div class="dp-id"   id="dm-empid">—</div>
+                    </div>
+                </div>
+                <div class="delete-warning-box">
+                    <i class="fa-solid fa-circle-exclamation"></i>
+                    <p>This action is <strong>permanent and cannot be undone</strong>. All records, payroll data and history linked to this employee will be permanently deleted.</p>
+                </div>
+                <form id="deleteForm" method="POST" action="">
+                    {% csrf_token %}
+                    <div class="modal-foot">
+                        <button type="button" class="btn-cancel" data-bs-dismiss="modal">
+                            <i class="fa-solid fa-arrow-left me-1"></i> Cancel
+                        </button>
+                        <button type="submit" class="btn-confirm-delete" id="dm-btn">
+                            <i class="fa-solid fa-trash-can"></i> Yes, Delete
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<!-- Toast -->
+<div class="el-toast" id="elToast">
+    <i class="fa-solid fa-circle-check"></i>
+    <span id="elToastMsg"></span>
+</div>
+
+
+<!-- ══════════════════════════════════════════════════
+     JAVASCRIPT
+══════════════════════════════════════════════════ -->
+<script>
+/* ─────────────────────────────────────────────
+   1.  AUTOCOMPLETE
+───────────────────────────────────────────── */
+(function () {
+    var input    = document.getElementById('searchInput');
+    var dropdown = document.getElementById('acDropdown');
+    var spinner  = document.getElementById('searchSpinner');
+    var form     = document.getElementById('filterForm');
+    var allData  = [];
+    var activeIdx = -1;
+    var timer = null;
+
+    try { allData = JSON.parse(document.getElementById('empJSON').textContent); }
+    catch (e) { allData = []; }
+
+    function hl(text, q) {
+        if (!q) return escHtml(text);
+        var rx = new RegExp('(' + q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'gi');
+        return escHtml(text).replace(rx, '<mark>$1</mark>');
+    }
+    function escHtml(s) {
+        return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+    function getItems() { return dropdown.querySelectorAll('.ac-item'); }
+
+    function closeDropdown() {
+        dropdown.classList.remove('open');
+        activeIdx = -1;
+    }
+
+    function setActive(idx) {
+        var items = getItems();
+        items.forEach(function(el, i){ el.classList.toggle('ac-active', i === idx); });
+    }
+
+    function selectValue(val) {
+        input.value = val;
+        closeDropdown();
+        form.submit();
+    }
+
+    function renderDropdown(matches, q) {
+        dropdown.innerHTML = '';
+        activeIdx = -1;
+
+        if (!matches.length) {
+            dropdown.innerHTML =
+                '<div class="ac-empty"><i class="fa-solid fa-user-slash"></i>No match for "<b>' + escHtml(q) + '</b>"</div>';
+            dropdown.classList.add('open');
+            return;
+        }
+
+        var hdr = document.createElement('div');
+        hdr.className = 'ac-header';
+        hdr.textContent = matches.length + ' result' + (matches.length !== 1 ? 's' : '');
+        dropdown.appendChild(hdr);
+
+        matches.forEach(function(emp) {
+            var el = document.createElement('div');
+            el.className = 'ac-item';
+            el.dataset.val = emp.name;
+            el.innerHTML =
+                '<img class="ac-avatar" src="' + escHtml(emp.avatar) + '" alt="" ' +
+                    'onerror="this.src=\'https://ui-avatars.com/api/?name=' + encodeURIComponent(emp.name) + '&background=eff6ff&color=2563eb&bold=true\'">' +
+                '<div class="ac-info">' +
+                    '<div class="ac-name">'  + hl(emp.name,  q) + '</div>' +
+                    '<div class="ac-sub">'   + hl(emp.desig, q) + ' &nbsp;·&nbsp; ' + hl(emp.dept, q) + '</div>' +
+                '</div>' +
+                '<span class="ac-badge">' + hl(emp.emp_id, q) + '</span>';
+
+            el.addEventListener('mousedown', function(e) {
+                e.preventDefault();
+                selectValue(emp.name);
+            });
+            dropdown.appendChild(el);
+        });
+
+        dropdown.classList.add('open');
+    }
+
+    function doSearch(q) {
+        spinner.classList.add('show');
+        clearTimeout(timer);
+        timer = setTimeout(function() {
+            spinner.classList.remove('show');
+            if (!q) { closeDropdown(); return; }
+            var lq = q.toLowerCase();
+            var hits = allData.filter(function(e) {
+                return e.name.toLowerCase().includes(lq)
+                    || e.emp_id.toLowerCase().includes(lq)
+                    || e.dept.toLowerCase().includes(lq)
+                    || e.desig.toLowerCase().includes(lq);
+            }).slice(0, 9);
+            renderDropdown(hits, q);
+        }, 180);
+    }
+
+    input.addEventListener('input',  function() { doSearch(this.value.trim()); });
+    input.addEventListener('focus',  function() { if (this.value.trim()) doSearch(this.value.trim()); });
+
+    input.addEventListener('keydown', function(e) {
+        var items = getItems();
+        if (e.key === 'ArrowDown') {
+            e.preventDefault();
+            activeIdx = Math.min(activeIdx + 1, items.length - 1);
+            setActive(activeIdx);
+        } else if (e.key === 'ArrowUp') {
+            e.preventDefault();
+            activeIdx = Math.max(activeIdx - 1, 0);
+            setActive(activeIdx);
+        } else if (e.key === 'Enter' && activeIdx >= 0 && items[activeIdx]) {
+            e.preventDefault();
+            selectValue(items[activeIdx].dataset.val);
+        } else if (e.key === 'Escape') {
+            closeDropdown();
+        }
+    });
+
+    document.addEventListener('click', function(e) {
+        if (!input.contains(e.target) && !dropdown.contains(e.target)) closeDropdown();
+    });
+})();
+
+
+/* ─────────────────────────────────────────────
+   2.  STATUS MODAL
+───────────────────────────────────────────── */
+function openStatusModal(btn) {
+    var empId  = btn.dataset.id;
+    var isAct  = btn.dataset.status === 'active';
+
+    document.getElementById('sm-avatar').src         = btn.dataset.avatar;
+    document.getElementById('sm-name').textContent   = btn.dataset.name;
+    document.getElementById('sm-empid').textContent  = 'ID: ' + btn.dataset.empid;
+    document.getElementById('sm-current').textContent =
+        'Current status: ' + (isAct ? '✅ On-Roll (Active)' : '⛔ Off-Roll (Inactive)');
+    document.getElementById('modal-status-active').checked   = isAct;
+    document.getElementById('modal-status-inactive').checked = !isAct;
+    document.getElementById('statusForm').action = btn.dataset.url;
+
+    // store row id for post-save update
+    document.getElementById('statusForm').dataset.empId = empId;
+
+    new bootstrap.Modal(document.getElementById('statusModal')).show();
+}
+
+document.getElementById('statusForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    var form   = this;
+    var empId  = form.dataset.empId;
+    var chosen = form.querySelector('input[name="status"]:checked').value;
+    var fd     = new FormData(form);
+
+    fetch(form.action, { method:'POST', body:fd, headers:{'X-Requested-With':'XMLHttpRequest'} })
+    .then(function(res) {
+        if (res.ok || res.redirected) {
+            bootstrap.Modal.getInstance(document.getElementById('statusModal')).hide();
+
+            // Update pill in table
+            var pill = document.getElementById('pill-' + empId);
+            if (pill) {
+                if (chosen === 'active') {
+                    pill.className = 'status-pill pill-active';
+                    pill.innerHTML = '<i class="fa-solid fa-circle-check"></i> On-Roll';
+                } else {
+                    pill.className = 'status-pill pill-inactive';
+                    pill.innerHTML = '<i class="fa-solid fa-circle-pause"></i> Off-Roll';
+                }
+            }
+            // Update shield button data-status so next open is correct
+            var shieldBtn = document.querySelector('#emp-row-' + empId + ' .btn-icon.shield');
+            if (shieldBtn) shieldBtn.dataset.status = chosen;
+
+            showToast('Payroll status updated successfully!', 'success');
+        } else {
+            showToast('Update failed. Please try again.', 'error');
+        }
+    })
+    .catch(function() { form.submit(); });
+});
+
+
+/* ─────────────────────────────────────────────
+   3.  DELETE MODAL
+───────────────────────────────────────────── */
+function openDeleteModal(btn) {
+    document.getElementById('dm-avatar').src        = btn.dataset.avatar;
+    document.getElementById('dm-name').textContent  = btn.dataset.name;
+    document.getElementById('dm-empid').textContent = 'ID: ' + btn.dataset.empid;
+    document.getElementById('deleteForm').action    = btn.dataset.url;
+    document.getElementById('deleteForm').dataset.empId = btn.dataset.id;
+
+    // Reset button state
+    var db = document.getElementById('dm-btn');
+    db.disabled = false;
+    db.innerHTML = '<i class="fa-solid fa-trash-can"></i> Yes, Delete';
+
+    new bootstrap.Modal(document.getElementById('deleteModal')).show();
+}
+
+document.getElementById('deleteForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    var form  = this;
+    var empId = form.dataset.empId;
+    var btn   = document.getElementById('dm-btn');
+    var fd    = new FormData(form);
+
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Deleting…';
+
+    fetch(form.action, { method:'POST', body:fd, headers:{'X-Requested-With':'XMLHttpRequest'} })
+    .then(function(res) {
+        if (res.ok || res.redirected) {
+            bootstrap.Modal.getInstance(document.getElementById('deleteModal')).hide();
+
+            // Animate row out then remove
+            var row = document.getElementById('emp-row-' + empId);
+            if (row) {
+                row.style.opacity   = '0';
+                row.style.transform = 'translateX(24px)';
+                setTimeout(function() {
+                    row.remove();
+                    // Update "Shown" badge
+                    var badge = document.getElementById('shownCount');
+                    if (badge) {
+                        var cur = parseInt(badge.textContent) || 0;
+                        badge.textContent = Math.max(0, cur - 1) + ' Shown';
+                    }
+                }, 320);
+            }
+            showToast('Employee deleted successfully.', 'success');
+        } else {
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fa-solid fa-trash-can"></i> Yes, Delete';
+            showToast('Delete failed. Please try again.', 'error');
+        }
+    })
+    .catch(function() { form.submit(); });
+});
+
+
+/* ─────────────────────────────────────────────
+   4.  TOAST
+───────────────────────────────────────────── */
+function showToast(msg, type) {
+    var t = document.getElementById('elToast');
+    document.getElementById('elToastMsg').textContent = msg;
+    t.className = 'el-toast show ' + (type || 'success');
+    t.querySelector('i').className = type === 'error'
+        ? 'fa-solid fa-circle-xmark'
+        : 'fa-solid fa-circle-check';
+    setTimeout(function() { t.classList.remove('show'); }, 3400);
+}
+</script>
+
+{% endblock %}

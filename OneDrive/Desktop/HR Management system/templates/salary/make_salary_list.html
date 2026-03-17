@@ -1,0 +1,845 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block content %}
+
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+
+<style>
+/* ══════════════════════════════════════════════
+   ROOT TOKENS
+══════════════════════════════════════════════ */
+:root {
+    --blue-800:  #1a3c8f;
+    --blue-700:  #1e4db7;
+    --blue-600:  #2563eb;
+    --blue-500:  #3b82f6;
+    --blue-400:  #60a5fa;
+    --blue-200:  #bfdbfe;
+    --blue-100:  #dbeafe;
+    --blue-50:   #eff6ff;
+    --sky-500:   #0ea5e9;
+    --sky-50:    #f0f9ff;
+    --green-700: #15803d;
+    --green-600: #16a34a;
+    --green-100: #dcfce7;
+    --green-200: #bbf7d0;
+    --red-600:   #dc2626;
+    --red-100:   #fee2e2;
+    --amber-600: #d97706;
+    --amber-100: #fef3c7;
+    --white:     #ffffff;
+    --gray-50:   #f8fafc;
+    --gray-100:  #f1f5f9;
+    --gray-200:  #e2e8f0;
+    --gray-300:  #cbd5e1;
+    --gray-400:  #94a3b8;
+    --gray-500:  #64748b;
+    --gray-600:  #475569;
+    --gray-700:  #334155;
+    --gray-800:  #1e293b;
+    --radius-xs: 6px;
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 16px;
+    --radius-xl: 20px;
+    --shadow-sm: 0 1px 4px rgba(0,0,0,.07), 0 2px 10px rgba(0,0,0,.05);
+    --shadow-md: 0 4px 16px rgba(37,99,235,.10);
+    --shadow-lg: 0 10px 40px rgba(37,99,235,.15), 0 2px 8px rgba(0,0,0,.08);
+    --font:      'IBM Plex Sans', sans-serif;
+    --mono:      'IBM Plex Mono', monospace;
+    --tr:        all .18s cubic-bezier(.4,0,.2,1);
+}
+*, *::before, *::after { box-sizing: border-box; }
+body { font-family: var(--font); background: var(--gray-50); color: var(--gray-800); margin: 0; }
+
+/* ════════════════════════════════════════════
+   TOAST NOTIFICATION SYSTEM  (bottom-left)
+════════════════════════════════════════════ */
+.toast-container {
+    position: fixed;
+    bottom: 28px;
+    right: 28px;
+    z-index: 999999;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    pointer-events: none;
+}
+.toast-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    background: var(--white);
+    border-radius: var(--radius-md);
+    padding: 14px 18px;
+    min-width: 300px;
+    max-width: 400px;
+    box-shadow: 0 8px 32px rgba(0,0,0,.14), 0 2px 8px rgba(0,0,0,.08);
+    border-left: 4px solid transparent;
+    pointer-events: all;
+    opacity: 0;
+    transform: translateX(20px);
+    transition: opacity .3s ease, transform .3s ease;
+    position: relative;
+}
+.toast-item.show { opacity: 1; transform: translateX(0); }
+.toast-item.hiding { opacity: 0; transform: translateX(20px); }
+
+/* Border + icon colours per type */
+.toast-item.success { border-left-color: var(--green-600); }
+.toast-item.error   { border-left-color: var(--red-600); }
+.toast-item.warning { border-left-color: var(--amber-600); }
+.toast-item.info    { border-left-color: var(--blue-600); }
+
+.toast-icon {
+    width: 36px; height: 36px;
+    border-radius: var(--radius-sm);
+    display: flex; align-items: center; justify-content: center;
+    font-size: .9rem; flex-shrink: 0;
+}
+.toast-item.success .toast-icon { background: var(--green-100); color: var(--green-600); }
+.toast-item.error   .toast-icon { background: var(--red-100);   color: var(--red-600); }
+.toast-item.warning .toast-icon { background: var(--amber-100); color: var(--amber-600); }
+.toast-item.info    .toast-icon { background: var(--blue-50);   color: var(--blue-600); }
+
+.toast-body { flex: 1; min-width: 0; }
+.toast-title {
+    font-size: .82rem; font-weight: 800;
+    color: var(--gray-800); margin-bottom: 2px;
+}
+.toast-item.success .toast-title { color: var(--green-700); }
+.toast-item.error   .toast-title { color: var(--red-600); }
+.toast-item.warning .toast-title { color: var(--amber-600); }
+.toast-item.info    .toast-title { color: var(--blue-700); }
+
+.toast-msg { font-size: .77rem; font-weight: 500; color: var(--gray-500); line-height: 1.45; }
+
+.toast-close {
+    position: absolute; top: 10px; right: 12px;
+    background: none; border: none;
+    color: var(--gray-300); font-size: .7rem;
+    cursor: pointer; transition: color .15s;
+    padding: 0; line-height: 1;
+}
+.toast-close:hover { color: var(--gray-600); }
+
+/* Progress bar */
+.toast-progress {
+    position: absolute; bottom: 0; left: 0;
+    height: 3px; border-radius: 0 0 var(--radius-md) var(--radius-md);
+    width: 100%; transform-origin: left;
+    animation: toastProgress 4.5s linear forwards;
+}
+.toast-item.success .toast-progress { background: var(--green-600); }
+.toast-item.error   .toast-progress { background: var(--red-600); }
+.toast-item.warning .toast-progress { background: var(--amber-600); }
+.toast-item.info    .toast-progress { background: var(--blue-600); }
+
+@keyframes toastProgress {
+    from { transform: scaleX(1); }
+    to   { transform: scaleX(0); }
+}
+
+/* ════════════════════════════════════════════
+   PAGE
+════════════════════════════════════════════ */
+.sl-page { padding: 20px 20px 48px; }
+
+/* ════════════════════════════════════════════
+   BANNER
+════════════════════════════════════════════ */
+.sl-banner {
+    background: linear-gradient(135deg, var(--blue-800) 0%, var(--blue-600) 60%, var(--sky-500) 100%);
+    border-radius: var(--radius-xl);
+    padding: 22px 28px;
+    display: flex; align-items: center; justify-content: space-between;
+    flex-wrap: wrap; gap: 16px;
+    margin-bottom: 20px;
+    box-shadow: var(--shadow-lg);
+    position: relative;
+}
+.banner-deco {
+    position: absolute; inset: 0;
+    border-radius: var(--radius-xl);
+    overflow: hidden; pointer-events: none; z-index: 0;
+}
+.banner-deco::before {
+    content: ''; position: absolute; top: -30px; right: -30px;
+    width: 200px; height: 200px; border-radius: 50%;
+    background: rgba(255,255,255,.06);
+}
+.banner-deco::after {
+    content: ''; position: absolute; bottom: -50px; right: 180px;
+    width: 140px; height: 140px; border-radius: 50%;
+    background: rgba(255,255,255,.04);
+}
+.sl-banner-left {
+    position: relative; z-index: 2;
+}
+.sl-banner-title { font-size: 1.1rem; font-weight: 800; color: #fff; letter-spacing: -.2px; margin-bottom: 3px; }
+.sl-banner-sub   { font-size: .75rem; color: rgba(255,255,255,.6); font-weight: 500; }
+.sl-banner-sub b { color: rgba(255,255,255,.92); font-weight: 800; }
+
+/* ── PERIOD BAR ── */
+.period-bar {
+    display: flex; align-items: center; gap: 8px;
+    position: relative; z-index: 9990;
+    flex-wrap: wrap;
+}
+.period-label {
+    font-size: .67rem; font-weight: 700; text-transform: uppercase;
+    letter-spacing: .8px; color: rgba(255,255,255,.55);
+}
+.pd-select-wrap { position: relative; }
+
+/* Period buttons */
+.pd-btn {
+    display: flex; align-items: center; gap: 7px;
+    background: rgba(255,255,255,.15);
+    border: 1px solid rgba(255,255,255,.25);
+    border-radius: var(--radius-sm);
+    padding: 7px 32px 7px 13px;
+    color: #fff; font-family: var(--font);
+    font-size: .82rem; font-weight: 700;
+    cursor: pointer; white-space: nowrap;
+    transition: var(--tr); min-width: 120px;
+    position: relative; user-select: none;
+}
+.pd-btn:hover { background: rgba(255,255,255,.22); }
+.pd-btn.open  { background: rgba(255,255,255,.26); }
+.pd-arrow {
+    position: absolute; right: 10px; top: 50%;
+    transform: translateY(-50%);
+    font-size: .65rem; color: rgba(255,255,255,.6);
+    transition: transform .18s ease;
+}
+.pd-btn.open .pd-arrow { transform: translateY(-50%) rotate(180deg); }
+
+/* Dropdown panels */
+.pd-panel {
+    position: fixed;
+    background: var(--white);
+    border: 1.5px solid var(--blue-200);
+    border-radius: var(--radius-md);
+    box-shadow: 0 16px 48px rgba(37,99,235,.18), 0 4px 12px rgba(0,0,0,.10);
+    z-index: 99999;
+    display: none; min-width: 210px;
+    animation: dropIn .16s ease;
+}
+.pd-panel.open { display: block; }
+@keyframes dropIn { from { opacity:0; transform:translateY(-6px); } to { opacity:1; transform:translateY(0); } }
+
+/* Month panel */
+.pd-month-inner { padding: 10px; }
+.pd-yr-row {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 2px 2px 10px; margin-bottom: 10px;
+    border-bottom: 1px solid var(--gray-100);
+}
+.pd-yr-btn {
+    width: 26px; height: 26px; border-radius: 6px;
+    background: var(--gray-100); border: none;
+    color: var(--gray-600); font-size: .72rem;
+    cursor: pointer; transition: var(--tr);
+    display: flex; align-items: center; justify-content: center;
+}
+.pd-yr-btn:hover { background: var(--blue-100); color: var(--blue-600); }
+.pd-yr-val { font-weight: 800; font-size: .9rem; color: var(--gray-800); font-family: var(--mono); min-width: 44px; text-align: center; }
+.pd-month-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 5px; }
+.pd-month-btn {
+    padding: 9px 4px; text-align: center;
+    font-family: var(--font); font-size: .74rem; font-weight: 700;
+    color: var(--gray-600); background: var(--gray-50);
+    border: 1.5px solid transparent; border-radius: var(--radius-xs);
+    cursor: pointer; transition: var(--tr);
+}
+.pd-month-btn:hover { background: var(--blue-50); color: var(--blue-600); border-color: var(--blue-200); }
+.pd-month-btn.sel   { background: var(--blue-600); color: var(--white); border-color: var(--blue-600); }
+
+/* Year panel */
+.pd-year-panel { padding: 12px; }
+.pd-year-panel label { font-size: .64rem; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; color: var(--gray-400); margin-bottom: 7px; display: block; }
+.pd-year-input-row { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; }
+.pd-year-input {
+    flex: 1; font-family: var(--mono); font-size: .9rem; font-weight: 700;
+    color: var(--blue-700); background: var(--blue-50);
+    border: 1.5px solid var(--blue-200); border-radius: var(--radius-sm);
+    padding: 8px 10px; text-align: center; transition: var(--tr);
+    -moz-appearance: textfield; appearance: none;
+}
+.pd-year-input::-webkit-outer-spin-button,
+.pd-year-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.pd-year-input:focus { outline: none; border-color: var(--blue-500); box-shadow: 0 0 0 3px rgba(59,130,246,.12); }
+.pd-yr-step {
+    width: 30px; height: 30px; border-radius: var(--radius-xs);
+    border: none; cursor: pointer; transition: var(--tr);
+    display: flex; align-items: center; justify-content: center; font-size: .75rem;
+}
+.pd-yr-step.minus { background: var(--gray-100); color: var(--gray-600); border: 1px solid var(--gray-200); }
+.pd-yr-step.minus:hover { background: var(--blue-50); color: var(--blue-600); }
+.pd-yr-step.plus  { background: var(--blue-600); color: #fff; }
+.pd-yr-step.plus:hover { background: var(--blue-700); }
+.pd-apply-btn {
+    width: 100%; padding: 8px;
+    background: var(--blue-600); color: #fff; border: none;
+    border-radius: var(--radius-sm); font-family: var(--font);
+    font-size: .78rem; font-weight: 700; cursor: pointer;
+    transition: var(--tr); display: flex; align-items: center; justify-content: center; gap: 5px;
+}
+.pd-apply-btn:hover { background: var(--blue-700); }
+
+/* ════════════════════════════════════════════
+   STATS ROW
+════════════════════════════════════════════ */
+.stats-row { display: grid; grid-template-columns: repeat(auto-fill,minmax(200px,1fr)); gap: 14px; margin-bottom: 18px; }
+.stat-card {
+    background: var(--white); border: 1px solid var(--gray-200);
+    border-radius: var(--radius-lg); padding: 16px 20px;
+    display: flex; align-items: center; gap: 14px;
+    box-shadow: var(--shadow-sm); transition: var(--tr);
+}
+.stat-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+.stat-icon { width: 44px; height: 44px; border-radius: var(--radius-md); display: flex; align-items: center; justify-content: center; font-size: 1.1rem; flex-shrink: 0; }
+.si-blue  { background: var(--blue-50);  color: var(--blue-600); }
+.si-green { background: var(--green-100); color: var(--green-600); }
+.si-amber { background: var(--amber-100); color: var(--amber-600); }
+.si-sky   { background: var(--sky-50);   color: var(--sky-500); }
+.stat-val { font-size: 1.5rem; font-weight: 800; color: var(--gray-800); line-height: 1; }
+.stat-lbl { font-size: .65rem; font-weight: 700; color: var(--gray-400); text-transform: uppercase; letter-spacing: .7px; margin-top: 3px; }
+
+/* ════════════════════════════════════════════
+   TABLE CARD
+════════════════════════════════════════════ */
+.sl-card { background: var(--white); border: 1px solid var(--gray-200); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); overflow: hidden; }
+.sl-toolbar {
+    display: flex; align-items: center; justify-content: space-between;
+    flex-wrap: wrap; gap: 12px; padding: 16px 22px;
+    border-bottom: 1px solid var(--gray-100);
+}
+.sl-toolbar-left  { display: flex; align-items: center; gap: 10px; }
+.sl-toolbar-right { display: flex; align-items: center; gap: 10px; }
+.sl-card-title    { font-weight: 800; font-size: .95rem; color: var(--gray-800); }
+.sl-count-badge   { background: var(--blue-50); color: var(--blue-600); border-radius: 50px; font-size: .7rem; font-weight: 800; padding: 3px 11px; letter-spacing: .3px; }
+.entries-select { font-family: var(--font); font-size: .78rem; font-weight: 600; color: var(--gray-700); background: var(--gray-50); border: 1px solid var(--gray-200); border-radius: var(--radius-xs); padding: 5px 8px; cursor: pointer; }
+.entries-select:focus { outline: none; border-color: var(--blue-400); }
+.sl-search-wrap { position: relative; }
+.sl-search-wrap .s-icon { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); color: var(--gray-400); font-size: .8rem; pointer-events: none; }
+.sl-search-input {
+    font-family: var(--font); font-size: .84rem; font-weight: 500;
+    color: var(--gray-800); background: var(--gray-50);
+    border: 1.5px solid var(--gray-200); border-radius: 50px;
+    padding: 8px 14px 8px 34px; width: 240px; transition: var(--tr);
+}
+.sl-search-input:focus { outline: none; border-color: var(--blue-400); background: var(--white); box-shadow: 0 0 0 3px rgba(59,130,246,.10); width: 280px; }
+.sl-search-input::placeholder { color: var(--gray-300); }
+
+/* Table */
+.sl-table { width: 100%; border-collapse: collapse; }
+.sl-table thead th { background: var(--gray-50); padding: 13px 18px; font-size: .65rem; font-weight: 800; color: var(--gray-400); text-transform: uppercase; letter-spacing: 1px; border-bottom: 2px solid var(--gray-100); white-space: nowrap; }
+.sl-table tbody tr { border-bottom: 1px solid var(--gray-100); transition: background .13s; }
+.sl-table tbody tr:last-child { border-bottom: none; }
+.sl-table tbody tr:hover { background: var(--blue-50); }
+.sl-table td { padding: 13px 18px; vertical-align: middle; font-size: .86rem; }
+.emp-avatar { width: 38px; height: 38px; border-radius: 10px; object-fit: cover; border: 2px solid var(--gray-100); flex-shrink: 0; background: var(--blue-50); }
+.emp-avatar-init { width: 38px; height: 38px; border-radius: 10px; background: var(--blue-50); color: var(--blue-600); border: 1px solid var(--blue-100); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: .82rem; flex-shrink: 0; }
+.emp-name  { font-weight: 700; font-size: .875rem; color: var(--gray-800); }
+.emp-email { font-size: .71rem; color: var(--gray-400); font-weight: 500; margin-top: 1px; }
+.id-badge    { font-family: var(--mono); background: var(--blue-50); color: var(--blue-600); border: 1px solid var(--blue-200); border-radius: var(--radius-xs); padding: 3px 9px; font-size: .73rem; font-weight: 600; white-space: nowrap; }
+.desig-badge { background: var(--gray-100); color: var(--gray-600); border-radius: 50px; padding: 3px 11px; font-size: .67rem; font-weight: 700; text-transform: uppercase; letter-spacing: .4px; white-space: nowrap; }
+.sal-pill    { display: inline-flex; align-items: center; gap: 5px; padding: 4px 11px; border-radius: 50px; font-size: .65rem; font-weight: 800; letter-spacing: .4px; text-transform: uppercase; white-space: nowrap; }
+.sal-done    { background: var(--green-100); color: var(--green-600); border: 1px solid var(--green-200); }
+.sal-pending { background: var(--amber-100); color: var(--amber-600); border: 1px solid #fde68a; }
+
+/* Dynamic Buttons */
+.act-group { display: flex; align-items: center; justify-content: center; gap: 6px; }
+.btn-process { display: inline-flex; align-items: center; justify-content: center; gap: 6px; background: var(--blue-600); color: #fff; border: none; border-radius: var(--radius-sm); padding: 7px 14px; font-family: var(--font); font-size: .76rem; font-weight: 700; cursor: pointer; transition: var(--tr); text-decoration: none; white-space: nowrap; min-width: 90px; }
+.btn-process:hover { background: var(--blue-700); color: #fff; transform: translateY(-1px); box-shadow: 0 3px 10px rgba(37,99,235,.3); }
+
+/* Orange Edit button for updated/processed entries */
+.btn-edit { background: var(--amber-600); color: #fff; }
+.btn-edit:hover { background: #b45309; box-shadow: 0 3px 10px rgba(217,119,6,.3); }
+
+.empty-state { padding: 60px 24px; text-align: center; }
+.empty-state i { font-size: 2.4rem; color: var(--gray-200); margin-bottom: 14px; display: block; }
+.empty-state h5 { font-weight: 800; color: var(--gray-400); font-size: .92rem; margin-bottom: 6px; }
+.empty-state p  { font-size: .8rem; color: var(--gray-400); }
+.sl-pagination { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; padding: 14px 22px; border-top: 1px solid var(--gray-100); }
+.pg-info { font-size: .78rem; color: var(--gray-400); font-weight: 500; }
+.pg-btns { display: flex; gap: 4px; }
+.pg-btn { min-width: 32px; height: 32px; padding: 0 8px; display: flex; align-items: center; justify-content: center; border: 1px solid var(--gray-200); border-radius: var(--radius-xs); background: var(--white); color: var(--gray-600); font-size: .78rem; font-weight: 700; cursor: pointer; transition: var(--tr); font-family: var(--font); }
+.pg-btn:hover  { background: var(--blue-50); color: var(--blue-600); border-color: var(--blue-200); }
+.pg-btn.active { background: var(--blue-600); color: #fff; border-color: var(--blue-600); }
+.pg-btn:disabled { opacity: .4; cursor: not-allowed; pointer-events: none; }
+.no-result-row td { text-align: center; padding: 40px; color: var(--gray-400); font-size: .85rem; }
+
+/* Responsive */
+@media (max-width: 767px) {
+    .sl-banner { flex-direction: column; align-items: flex-start; }
+    .period-bar { width: 100%; }
+    .sl-toolbar { flex-direction: column; align-items: flex-start; }
+    .sl-search-input { width: 100% !important; }
+    .stats-row { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 480px) {
+    .stats-row { grid-template-columns: 1fr; }
+    .pd-btn { min-width: 100px; font-size: .78rem; }
+    .toast-item { min-width: 260px; max-width: calc(100vw - 32px); }
+    .toast-container { right: 16px; bottom: 16px; }
+}
+</style>
+
+<div class="toast-container" id="toastContainer"></div>
+
+<form method="GET" action="{% url 'make_salary_list' %}" id="periodForm" style="display:none;">
+    <input type="hidden" name="month" id="fMonth" value="{{ current_month }}">
+    <input type="hidden" name="year"  id="fYear"  value="{{ current_year }}">
+</form>
+
+<div class="sl-page">
+
+    <div class="sl-banner">
+        <div class="banner-deco"></div>
+
+        <div class="sl-banner-left">
+            <div class="sl-banner-title">
+                <i class="fa-solid fa-indian-rupee-sign me-2"></i>Make Employee Salary
+            </div>
+            <div class="sl-banner-sub">
+                Payroll Period: <b id="bannerPeriod">{{ current_month }} {{ current_year }}</b>
+                &nbsp;·&nbsp; Select a month and year, then process each employee's salary
+            </div>
+        </div>
+
+        <div class="period-bar">
+            <span class="period-label"><i class="fa-solid fa-calendar me-1"></i>Period</span>
+
+            <div class="pd-select-wrap">
+                <div class="pd-btn" id="pdMonthBtn" onclick="togglePicker('month', event)">
+                    <i class="fa-regular fa-calendar" style="font-size:.75rem;opacity:.8;"></i>
+                    <span id="pdMonthText">{{ current_month }}</span>
+                    <i class="fa-solid fa-chevron-down pd-arrow"></i>
+                </div>
+                <div class="pd-panel" id="pdMonthPanel">
+                    <div class="pd-month-inner">
+                        <div class="pd-yr-row">
+                            <button type="button" class="pd-yr-btn" onclick="stepYear(-1);event.stopPropagation()"><i class="fa-solid fa-chevron-left"></i></button>
+                            <span class="pd-yr-val" id="pdPickerYear">{{ current_year }}</span>
+                            <button type="button" class="pd-yr-btn" onclick="stepYear(1);event.stopPropagation()"><i class="fa-solid fa-chevron-right"></i></button>
+                        </div>
+                        <div class="pd-month-grid" id="pdMonthGrid"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="pd-select-wrap">
+                <div class="pd-btn" id="pdYearBtn" onclick="togglePicker('year', event)">
+                    <i class="fa-solid fa-hashtag" style="font-size:.68rem;opacity:.8;"></i>
+                    <span id="pdYearText" style="font-family:var(--mono);">{{ current_year }}</span>
+                    <i class="fa-solid fa-chevron-down pd-arrow"></i>
+                </div>
+                <div class="pd-panel" id="pdYearPanel">
+                    <div class="pd-year-panel">
+                        <label>Select Year</label>
+                        <div class="pd-year-input-row">
+                            <button type="button" class="pd-yr-step minus" onclick="nudgeYear(-1);event.stopPropagation()"><i class="fa-solid fa-minus"></i></button>
+                            <input type="number" class="pd-year-input" id="pdYearInput"
+                                   value="{{ current_year }}" min="2000" max="2100"
+                                   oninput="onYearType(this)" onclick="event.stopPropagation()">
+                            <button type="button" class="pd-yr-step plus" onclick="nudgeYear(1);event.stopPropagation()"><i class="fa-solid fa-plus"></i></button>
+                        </div>
+                        <button type="button" class="pd-apply-btn" onclick="applyYear();event.stopPropagation()">
+                            <i class="fa-solid fa-check"></i> Apply Year
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div><div class="stats-row">
+        <div class="stat-card">
+            <div class="stat-icon si-blue"><i class="fa-solid fa-users"></i></div>
+            <div>
+                <div class="stat-val">{{ employees|length }}</div>
+                <div class="stat-lbl">Total Employees</div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon si-green"><i class="fa-solid fa-circle-check"></i></div>
+            <div>
+                <div class="stat-val">{{ processed_count|default:0 }}</div>
+                <div class="stat-lbl">Salary Processed</div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon si-amber"><i class="fa-solid fa-clock"></i></div>
+            <div>
+                <div class="stat-val">{{ pending_count|default:employees|length }}</div>
+                <div class="stat-lbl">Pending</div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon si-sky"><i class="fa-solid fa-calendar-days"></i></div>
+            <div>
+                <div class="stat-val" id="statPeriodCard" style="font-size:1rem; font-family:var(--mono);">{{ current_month|slice:":3" }} {{ current_year }}</div>
+                <div class="stat-lbl">Pay Period</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="sl-card">
+        <div class="sl-toolbar">
+            <div class="sl-toolbar-left">
+                <span class="sl-card-title">Employee Salary Register</span>
+                <span class="sl-count-badge" id="shownCount">{{ employees|length }} Employees</span>
+            </div>
+            <div class="sl-toolbar-right">
+                <div style="display:flex;align-items:center;gap:6px;">
+                    <span style="font-size:.75rem;color:var(--gray-400);font-weight:600;">Show</span>
+                    <select class="entries-select" id="entriesSelect" onchange="changeEntries(this.value)">
+                        <option value="10">10</option>
+                        <option value="25">25</option>
+                        <option value="50">50</option>
+                        <option value="999">All</option>
+                    </select>
+                    <span style="font-size:.75rem;color:var(--gray-400);font-weight:600;">entries</span>
+                </div>
+                <div class="sl-search-wrap">
+                    <i class="fa-solid fa-magnifying-glass s-icon"></i>
+                    <input type="text" id="empSearch" class="sl-search-input"
+                           placeholder="Search employee…" oninput="filterTable()">
+                </div>
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table class="sl-table" id="salaryTable">
+                <thead>
+                    <tr>
+                        <th style="padding-left:22px; width:48px;">#</th>
+                        <th>Employee</th>
+                        <th>CPF / GPF ID</th>
+                        <th>Mobile</th>
+                        <th>Section</th>
+                        <th>Designation</th>
+                        <th style="text-align:center;">Salary Status</th>
+                        <th style="text-align:center; padding-right:22px;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="tableBody">
+                    {% for emp in employees %}
+                    <tr class="emp-row"
+                        data-search="{{ emp.first_name|lower }} {{ emp.surname_name|lower }} {{ emp.employee_id|lower }} {{ emp.email|default:''|lower }} {{ emp.designation.name|default:''|lower }} {{ emp.section.name|default:''|lower }}">
+
+                        <td style="padding-left:22px; color:var(--gray-400); font-family:var(--mono); font-size:.74rem;">{{ forloop.counter }}</td>
+
+                        <td>
+                            <div style="display:flex; align-items:center; gap:12px;">
+                                {% if emp.image %}
+                                    <img class="emp-avatar" src="{{ emp.image.url }}" alt="{{ emp.first_name }}">
+                                {% else %}
+                                    <div class="emp-avatar-init">{{ emp.first_name|slice:":1" }}{{ emp.surname_name|slice:":1" }}</div>
+                                {% endif %}
+                                <div>
+                                    <div class="emp-name">{{ emp.first_name }} {{ emp.surname_name }}</div>
+                                    <div class="emp-email">{{ emp.email|default:"—" }}</div>
+                                </div>
+                            </div>
+                        </td>
+
+                        <td><span class="id-badge">{{ emp.employee_id }}</span></td>
+                        <td style="font-family:var(--mono); font-size:.78rem; color:var(--gray-600);">{{ emp.mobile_no|default:"—" }}</td>
+                        <td style="font-size:.82rem; color:var(--gray-600);">{{ emp.section.name|default:"—" }}</td>
+                        <td><span class="desig-badge">{{ emp.designation.name|default:"—" }}</span></td>
+
+                        <td style="text-align:center;">
+                            {% if emp.salary_processed %}
+                                <span class="sal-pill sal-done"><i class="fa-solid fa-circle-check"></i> Processed</span>
+                            {% else %}
+                                <span class="sal-pill sal-pending"><i class="fa-solid fa-clock"></i> Pending</span>
+                            {% endif %}
+                        </td>
+
+                        <td style="text-align:center; padding-right:22px;">
+                            <div class="act-group">
+                                {% if emp.salary_processed %}
+                                    <a href="{% url 'add_edit_salary' emp.id %}?month={{ current_month }}&year={{ current_year }}" class="btn-process btn-edit">
+                                        <i class="fa-solid fa-pen-to-square"></i> Update Salary
+                                    </a>
+                                {% else %}
+                                    <a href="{% url 'add_edit_salary' emp.id %}?month={{ current_month }}&year={{ current_year }}" class="btn-process">
+                                        <i class="fa-solid fa-calculator"></i> Process
+                                    </a>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="8">
+                            <div class="empty-state">
+                                <i class="fa-solid fa-file-invoice-dollar"></i>
+                                <h5>No Employee Records Found</h5>
+                                <p>No active employees found for this payroll period.</p>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <div class="sl-pagination">
+            <span class="pg-info" id="pgInfo">—</span>
+            <div class="pg-btns" id="pgBtns"></div>
+        </div>
+    </div>
+
+</div><script id="djangoMessages" type="application/json">
+[{% for message in messages %}{"type":"{{ message.tags }}","text":"{{ message|escapejs }}"}{% if not forloop.last %},{% endif %}{% endfor %}]
+</script>
+
+<script>
+/* ═══════════════════════════════════════════════
+   TOAST SYSTEM
+═══════════════════════════════════════════════ */
+var TOAST_ICONS = {
+    success: 'fa-solid fa-circle-check',
+    error:   'fa-solid fa-circle-xmark',
+    warning: 'fa-solid fa-triangle-exclamation',
+    info:    'fa-solid fa-circle-info',
+    danger:  'fa-solid fa-circle-xmark'
+};
+var TOAST_TITLES = {
+    success: 'Success',
+    error:   'Error',
+    warning: 'Warning',
+    info:    'Information',
+    danger:  'Error'
+};
+
+function showToast(type, message, duration) {
+    duration = duration || 4500;
+    var t = (type === 'danger') ? 'error' : (type || 'info');
+    var container = document.getElementById('toastContainer');
+
+    var item = document.createElement('div');
+    item.className = 'toast-item ' + t;
+    item.innerHTML =
+        '<div class="toast-icon"><i class="' + (TOAST_ICONS[t] || TOAST_ICONS.info) + '"></i></div>' +
+        '<div class="toast-body">' +
+            '<div class="toast-title">' + (TOAST_TITLES[t] || 'Notice') + '</div>' +
+            '<div class="toast-msg">' + message + '</div>' +
+        '</div>' +
+        '<button class="toast-close" onclick="dismissToast(this.closest(\'.toast-item\'))"><i class="fa-solid fa-xmark"></i></button>' +
+        '<div class="toast-progress"></div>';
+
+    container.appendChild(item);
+
+    requestAnimationFrame(function() {
+        requestAnimationFrame(function() { item.classList.add('show'); });
+    });
+
+    var timer = setTimeout(function() { dismissToast(item); }, duration);
+    item._timer = timer;
+}
+
+function dismissToast(item) {
+    if (!item || item._dismissed) return;
+    item._dismissed = true;
+    clearTimeout(item._timer);
+    item.classList.remove('show');
+    item.classList.add('hiding');
+    setTimeout(function() { if (item.parentNode) item.parentNode.removeChild(item); }, 320);
+}
+
+(function fireDjangoMessages() {
+    try {
+        var msgs = JSON.parse(document.getElementById('djangoMessages').textContent);
+        msgs.forEach(function(m, i) {
+            setTimeout(function() { showToast(m.type, m.text); }, i * 200);
+        });
+    } catch(e) {}
+})();
+
+/* ═══════════════════════════════════════════════
+   PERIOD PICKER STATE
+═══════════════════════════════════════════════ */
+var MONTHS = ['January','February','March','April','May','June',
+              'July','August','September','October','November','December'];
+var _selMonth = '{{ current_month }}';
+var _selYear  = parseInt('{{ current_year }}', 10) || new Date().getFullYear();
+
+function positionPanel(panel, btn) {
+    var r = btn.getBoundingClientRect();
+    panel.style.top  = (r.bottom + 6) + 'px';
+    panel.style.left = r.left + 'px';
+    var pw   = panel.offsetWidth || 210;
+    var maxL = window.innerWidth - pw - 10;
+    if (r.left > maxL) panel.style.left = maxL + 'px';
+}
+
+function togglePicker(type, e) {
+    e.stopPropagation();
+    var mp = document.getElementById('pdMonthPanel');
+    var yp = document.getElementById('pdYearPanel');
+    var mb = document.getElementById('pdMonthBtn');
+    var yb = document.getElementById('pdYearBtn');
+
+    if (type === 'month') {
+        var wasOpen = mp.classList.contains('open');
+        closeAll();
+        if (!wasOpen) { buildGrid(); mp.classList.add('open'); mb.classList.add('open'); positionPanel(mp, mb); }
+    } else {
+        var wasOpen2 = yp.classList.contains('open');
+        closeAll();
+        if (!wasOpen2) { yp.classList.add('open'); yb.classList.add('open'); positionPanel(yp, yb); }
+    }
+}
+
+function closeAll() {
+    ['pdMonthPanel','pdYearPanel','pdMonthBtn','pdYearBtn'].forEach(function(id){
+        var el = document.getElementById(id); if(el) el.classList.remove('open');
+    });
+}
+
+window.addEventListener('scroll', function() {
+    var mp = document.getElementById('pdMonthPanel');
+    var yp = document.getElementById('pdYearPanel');
+    if (mp && mp.classList.contains('open')) positionPanel(mp, document.getElementById('pdMonthBtn'));
+    if (yp && yp.classList.contains('open')) positionPanel(yp, document.getElementById('pdYearBtn'));
+}, true);
+window.addEventListener('resize', closeAll);
+document.addEventListener('click', function(e) {
+    if (!e.target.closest('.pd-select-wrap')) closeAll();
+});
+
+function buildGrid() {
+    var grid = document.getElementById('pdMonthGrid');
+    grid.innerHTML = '';
+    document.getElementById('pdPickerYear').textContent = _selYear;
+    MONTHS.forEach(function(m) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'pd-month-btn' + (m === _selMonth ? ' sel' : '');
+        b.textContent = m.slice(0,3); b.title = m;
+        (function(mn){ b.addEventListener('click', function(e){ e.stopPropagation(); pickMonth(mn); }); })(m);
+        grid.appendChild(b);
+    });
+}
+
+function pickMonth(m) {
+    _selMonth = m;
+    syncDisplays();
+    buildGrid();
+    closeAll();
+    submitForm();
+}
+
+function stepYear(d) {
+    _selYear = Math.min(2100, Math.max(2000, _selYear + d));
+    syncDisplays(); buildGrid();
+}
+
+function nudgeYear(d) {
+    var cur = parseInt(document.getElementById('pdYearInput').value, 10) || _selYear;
+    _selYear = Math.min(2100, Math.max(2000, cur + d));
+    document.getElementById('pdYearInput').value = _selYear;
+    syncDisplays();
+}
+function onYearType(el) {
+    var v = parseInt(el.value, 10);
+    if (v >= 2000 && v <= 2100) { _selYear = v; syncDisplays(); }
+}
+function applyYear() {
+    var v = parseInt(document.getElementById('pdYearInput').value, 10);
+    if (v >= 2000 && v <= 2100) _selYear = v;
+    closeAll(); syncDisplays(); submitForm();
+}
+
+function syncDisplays() {
+    document.getElementById('bannerPeriod').textContent         = _selMonth + ' ' + _selYear;
+    document.getElementById('pdMonthText').textContent          = _selMonth;
+    document.getElementById('pdYearText').textContent           = _selYear;
+    document.getElementById('pdYearInput').value                = _selYear;
+    document.getElementById('pdPickerYear').textContent         = _selYear;
+    var sc = document.getElementById('statPeriodCard');
+    if (sc) sc.textContent = _selMonth.slice(0,3) + ' ' + _selYear;
+    document.getElementById('fMonth').value = _selMonth;
+    document.getElementById('fYear').value  = _selYear;
+}
+
+function submitForm() {
+    document.getElementById('fMonth').value = _selMonth;
+    document.getElementById('fYear').value  = _selYear;
+    document.getElementById('periodForm').submit();
+}
+
+/* ═══════════════════════════════════════════════
+   SEARCH + PAGINATION
+═══════════════════════════════════════════════ */
+var _perPage = 10, _curPage = 1, _filtered = [];
+
+function getAllRows() { return Array.from(document.querySelectorAll('.emp-row')); }
+
+function filterTable() {
+    var q = document.getElementById('empSearch').value.trim().toLowerCase();
+    _filtered = getAllRows().filter(function(r){ return !q || (r.dataset.search||'').includes(q); });
+    _curPage = 1; renderPage();
+}
+
+function changeEntries(v) { _perPage = parseInt(v,10)||10; _curPage=1; renderPage(); }
+
+function renderPage() {
+    var rows  = (_filtered.length || document.getElementById('empSearch').value.trim()) ? _filtered : getAllRows();
+    var total = rows.length;
+    var pages = (_perPage >= 999) ? 1 : Math.ceil(total/_perPage);
+    var start = (_curPage-1)*_perPage;
+    var end   = (_perPage >= 999) ? total : Math.min(start+_perPage, total);
+
+    getAllRows().forEach(function(r){ r.style.display='none'; });
+    rows.slice(start,end).forEach(function(r){ r.style.display=''; });
+
+    var nr = document.getElementById('noResultRow');
+    if (total===0 && getAllRows().length>0) {
+        if (!nr) {
+            var tr=document.createElement('tr'); tr.id='noResultRow';
+            tr.innerHTML='<td colspan="8" class="no-result-row"><i class="fa-solid fa-magnifying-glass" style="margin-right:8px;"></i>No employees match your search.</td>';
+            document.getElementById('tableBody').appendChild(tr);
+        }
+    } else { if(nr) nr.remove(); }
+
+    document.getElementById('pgInfo').textContent =
+        total===0 ? 'No results' : 'Showing '+(start+1)+'–'+end+' of '+total+' employees';
+    document.getElementById('shownCount').textContent = total+' Employee'+(total!==1?'s':'');
+
+    buildPgBtns(pages);
+}
+
+function buildPgBtns(pages) {
+    var w=document.getElementById('pgBtns'); w.innerHTML='';
+    function btn(lbl,pg,dis,act){
+        var b=document.createElement('button'); b.type='button';
+        b.className='pg-btn'+(act?' active':''); b.disabled=dis; b.innerHTML=lbl;
+        if(!dis) b.addEventListener('click',function(){ _curPage=pg; renderPage(); });
+        w.appendChild(b);
+    }
+    btn('<i class="fa-solid fa-chevron-left"></i>',_curPage-1,_curPage===1,false);
+    for(var p=1;p<=pages;p++){
+        if(pages>7&&p>3&&p<pages-2&&Math.abs(p-_curPage)>1){
+            if(p===4||p===pages-3){var s=document.createElement('span');s.className='pg-btn';s.textContent='…';s.style.cursor='default';s.style.pointerEvents='none';w.appendChild(s);}
+            continue;
+        }
+        btn(p,p,false,p===_curPage);
+    }
+    btn('<i class="fa-solid fa-chevron-right"></i>',_curPage+1,_curPage>=pages||pages===0,false);
+}
+
+/* ── INIT ── */
+(function(){
+    syncDisplays();
+    buildGrid();
+    _filtered = getAllRows();
+    renderPage();
+})();
+</script>
+{% endblock %}

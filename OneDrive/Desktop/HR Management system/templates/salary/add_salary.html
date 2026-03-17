@@ -1,0 +1,970 @@
+{% extends 'base/base.html' %}
+{% block content %}
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ══════════════════════════════════════════════
+                                       ROOT TOKENS
+                                    ══════════════════════════════════════════════ */
+    :root {
+      --blue-900: #0c2461;
+      --blue-800: #1a3c8f;
+      --blue-700: #1e4db7;
+      --blue-600: #2563eb;
+      --blue-500: #3b82f6;
+      --blue-400: #60a5fa;
+      --blue-200: #bfdbfe;
+      --blue-100: #dbeafe;
+      --blue-50: #eff6ff;
+      --sky-500: #0ea5e9;
+      --green-600: #16a34a;
+      --green-100: #dcfce7;
+      --red-600: #dc2626;
+      --red-100: #fee2e2;
+      --orange-600: #c2410c;
+      --orange-100: #fff7ed;
+      --orange-200: #fed7aa;
+      --purple-700: #6d28d9;
+      --purple-100: #f5f3ff;
+      --purple-200: #ddd6fe;
+      --white: #ffffff;
+      --gray-50: #f8fafc;
+      --gray-100: #f1f5f9;
+      --gray-200: #e2e8f0;
+      --gray-300: #cbd5e1;
+      --gray-400: #94a3b8;
+      --gray-500: #64748b;
+      --gray-600: #475569;
+      --gray-700: #334155;
+      --gray-800: #1e293b;
+      --radius-xs: 6px;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --radius-xl: 20px;
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.06), 0 2px 8px rgba(0, 0, 0, 0.04);
+      --shadow-md: 0 4px 16px rgba(37, 99, 235, 0.1);
+      --shadow-lg: 0 10px 40px rgba(37, 99, 235, 0.15), 0 2px 8px rgba(0, 0, 0, 0.08);
+      --font: 'IBM Plex Sans', sans-serif;
+      --mono: 'IBM Plex Mono', monospace;
+      --tr: all 0.18s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+    body {
+      font-family: var(--font);
+      background: var(--gray-50);
+      color: var(--gray-800);
+      margin: 0;
+    }
+    
+    /* ── PAGE ── */
+    .pg {
+      padding: 20px 20px 48px;
+      max-width: 1160px;
+      margin: 0 auto;
+    }
+    
+    /* ══════════════════════════════════════════════
+                                       EMPLOYEE BANNER
+                                    ══════════════════════════════════════════════ */
+    .emp-banner {
+      background: linear-gradient(135deg, var(--blue-800) 0%, var(--blue-600) 60%, var(--sky-500) 100%);
+      border-radius: var(--radius-xl);
+      padding: 20px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-bottom: 20px;
+      box-shadow: var(--shadow-lg);
+      position: relative;
+      overflow: hidden;
+    }
+    .emp-banner::before {
+      content: '';
+      position: absolute;
+      top: -30px;
+      right: -30px;
+      width: 200px;
+      height: 200px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.05);
+      pointer-events: none;
+    }
+    .emp-info {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      position: relative;
+      z-index: 1;
+    }
+    .emp-avatar {
+      width: 52px;
+      height: 52px;
+      border-radius: 12px;
+      object-fit: cover;
+      border: 2px solid rgba(255, 255, 255, 0.3);
+      flex-shrink: 0;
+      background: var(--blue-700);
+    }
+    .emp-name {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: #fff;
+      letter-spacing: -0.2px;
+    }
+    .emp-sub {
+      font-size: 0.72rem;
+      color: rgba(255, 255, 255, 0.65);
+      font-weight: 600;
+      margin-top: 3px;
+    }
+    .banner-badge {
+      background: rgba(255, 255, 255, 0.15);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      color: #fff;
+      border-radius: 50px;
+      padding: 7px 18px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      white-space: nowrap;
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    
+    /* ══════════════════════════════════════════════
+                                       ALERT MESSAGES
+                                    ══════════════════════════════════════════════ */
+    .msg-alert {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 16px;
+      border-radius: var(--radius-md);
+      font-size: 0.82rem;
+      font-weight: 600;
+      margin-bottom: 14px;
+    }
+    .msg-alert.success {
+      background: var(--green-100);
+      border: 1px solid #bbf7d0;
+      color: #14532d;
+    }
+    .msg-alert.error {
+      background: var(--red-100);
+      border: 1px solid #fecaca;
+      color: #7f1d1d;
+    }
+    
+    /* ══════════════════════════════════════════════
+                                       CARDS
+                                    ══════════════════════════════════════════════ */
+    .card {
+      background: var(--white);
+      border: 1px solid var(--gray-200);
+      border-radius: var(--radius-lg);
+      padding: 22px 24px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow-sm);
+    }
+    .card-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.68rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--gray-400);
+      margin-bottom: 18px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--gray-100);
+    }
+    .card-title-left {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    
+    /* ══════════════════════════════════════════════
+                                       FORM CONTROLS
+                                    ══════════════════════════════════════════════ */
+    .f-label {
+      display: block;
+      font-size: 0.67rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--gray-500);
+      margin-bottom: 5px;
+    }
+    .f-input {
+      width: 100%;
+      font-family: var(--mono);
+      font-size: 0.87rem;
+      font-weight: 600;
+      color: var(--gray-800);
+      background: var(--gray-50);
+      border: 1.5px solid var(--gray-200);
+      border-radius: var(--radius-sm);
+      padding: 9px 13px;
+      transition: var(--tr);
+      appearance: none;
+      -webkit-appearance: none;
+    }
+    .f-input:focus {
+      outline: none;
+      border-color: var(--blue-500);
+      background: var(--white);
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.12);
+    }
+    .f-input::placeholder {
+      color: var(--gray-300);
+      font-weight: 400;
+    }
+    
+    /* Readonly (auto-calculated) */
+    .f-input.f-readonly {
+      background: var(--blue-50) !important;
+      border-color: var(--blue-100) !important;
+      color: var(--blue-700) !important;
+      cursor: not-allowed;
+    }
+    
+    /* ══════════════════════════════════════════════
+                                       SECTION HEADERS
+                                    ══════════════════════════════════════════════ */
+    .sec-hdr {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 13px;
+      border-radius: var(--radius-sm);
+      font-size: 0.77rem;
+      font-weight: 800;
+      margin-bottom: 16px;
+    }
+    .sec-hdr.earn {
+      background: var(--orange-100);
+      color: var(--orange-600);
+      border: 1px solid var(--orange-200);
+    }
+    .sec-hdr.deduct {
+      background: var(--blue-50);
+      color: var(--blue-700);
+      border: 1px solid var(--blue-200);
+    }
+    .sec-hdr.loan {
+      background: var(--purple-100);
+      color: var(--purple-700);
+      border: 1px solid var(--purple-200);
+    }
+    
+    /* ══════════════════════════════════════════════
+                                       COLS CARD (Earnings | Deductions side by side)
+                                    ══════════════════════════════════════════════ */
+    .cols-card {
+      background: var(--white);
+      border: 1px solid var(--gray-200);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow-sm);
+    }
+    .cols-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+    @media (max-width: 767px) {
+      .cols-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    .col-panel {
+      padding: 22px 24px;
+    }
+    .col-panel.left {
+      border-right: 1px solid var(--gray-100);
+    }
+    @media (max-width: 767px) {
+      .col-panel.left {
+        border-right: none;
+        border-bottom: 1px solid var(--gray-100);
+      }
+    }
+    
+    /* Dynamic field rows */
+    .field-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .field-item {
+      margin-bottom: 12px;
+    }
+    @media (max-width: 575px) {
+      .field-row {
+        grid-template-columns: 1fr;
+      }
+    }
+    
+    /* Subtotal bar */
+    .subtotal-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      margin-top: 14px;
+      border-radius: var(--radius-sm);
+      font-weight: 700;
+      font-size: 0.84rem;
+    }
+    .subtotal-bar.earn {
+      background: var(--orange-100);
+      border: 1px solid var(--orange-200);
+      color: var(--orange-600);
+    }
+    .subtotal-bar.deduct {
+      background: var(--blue-50);
+      border: 1px solid var(--blue-200);
+      color: var(--blue-700);
+    }
+    .subtotal-bar.loan {
+      background: var(--purple-100);
+      border: 1px solid var(--purple-200);
+      color: var(--purple-700);
+    }
+    
+    /* ══════════════════════════════════════════════
+                                       SUMMARY CARD (dark gradient)
+                                    ══════════════════════════════════════════════ */
+    .summary-card {
+      background: linear-gradient(135deg, var(--blue-800) 0%, var(--blue-600) 55%, var(--sky-500) 100%);
+      border-radius: var(--radius-xl);
+      padding: 26px 28px;
+      box-shadow: var(--shadow-lg);
+      position: relative;
+      overflow: hidden;
+      margin-bottom: 0;
+    }
+    .summary-card::before {
+      content: '';
+      position: absolute;
+      top: -40px;
+      right: -40px;
+      width: 220px;
+      height: 220px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.05);
+      pointer-events: none;
+    }
+    .sum-title {
+      font-size: 0.62rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 1.1px;
+      color: rgba(255, 255, 255, 0.45);
+      margin-bottom: 18px;
+    }
+    .sum-tiles {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    @media (max-width: 991px) {
+      .sum-tiles {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+    @media (max-width: 575px) {
+      .sum-tiles {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+    .sum-tile {
+      background: rgba(255, 255, 255, 0.09);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      position: relative;
+      z-index: 1;
+    }
+    .sum-tile-lbl {
+      font-size: 0.59rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: rgba(255, 255, 255, 0.45);
+      margin-bottom: 6px;
+    }
+    .sum-tile-val {
+      font-family: var(--mono);
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #fff;
+    }
+    .sum-tile-val.earn {
+      color: #fdba74;
+    }
+    .sum-tile-val.deduct {
+      color: #93c5fd;
+    }
+    .sum-tile-val.loans {
+      color: #c4b5fd;
+    }
+    
+    /* Net salary big display */
+    .net-box {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: var(--radius-lg);
+      padding: 20px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+      position: relative;
+      z-index: 1;
+    }
+    .net-lbl {
+      font-size: 0.65rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: rgba(255, 255, 255, 0.5);
+      margin-bottom: 6px;
+    }
+    .net-amt {
+      font-family: var(--mono);
+      font-size: 2.1rem;
+      font-weight: 800;
+      color: #4ade80;
+      letter-spacing: -0.5px;
+      line-height: 1;
+      transition: color 0.2s;
+    }
+    .net-sub {
+      font-size: 0.67rem;
+      color: rgba(255, 255, 255, 0.35);
+      margin-top: 5px;
+    }
+    @media (max-width: 575px) {
+      .net-amt {
+        font-size: 1.45rem;
+      }
+    }
+    
+    /* ══════════════════════════════════════════════
+                                       BUTTONS
+                                    ══════════════════════════════════════════════ */
+    .submit-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: linear-gradient(135deg, #f97316 0%, #ea580c 100%);
+      color: #fff;
+      border: none;
+      border-radius: 50px;
+      padding: 14px 42px;
+      font-family: var(--font);
+      font-size: 0.92rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: var(--tr);
+      box-shadow: 0 4px 20px rgba(234, 88, 12, 0.35);
+    }
+    .submit-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 28px rgba(234, 88, 12, 0.45);
+    }
+    
+    .cancel-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--white);
+      color: var(--gray-600);
+      border: 1.5px solid var(--gray-200);
+      border-radius: 50px;
+      padding: 13px 28px;
+      font-family: var(--font);
+      font-size: 0.88rem;
+      font-weight: 700;
+      text-decoration: none;
+      transition: var(--tr);
+    }
+    .cancel-btn:hover {
+      background: var(--gray-100);
+      color: var(--gray-800);
+    }
+    
+    /* ══════════════════════════════════════════════
+                                       GRID HELPERS
+                                    ══════════════════════════════════════════════ */
+    .g {
+      display: grid;
+      gap: 14px;
+    }
+    .g2 {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    .g4 {
+      grid-template-columns: repeat(4, 1fr);
+    }
+    @media (max-width: 991px) {
+      .g4 {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+    @media (max-width: 575px) {
+      .g2,
+      .g4 {
+        grid-template-columns: 1fr;
+      }
+    }
+    
+    /* ══════════════════════════════════════════════
+                                       NEGATIVE SALARY WARNING
+                                    ══════════════════════════════════════════════ */
+    .neg-warn {
+      display: none;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 16px;
+      border-radius: var(--radius-md);
+      font-size: 0.82rem;
+      font-weight: 600;
+      margin-bottom: 14px;
+      background: var(--red-100);
+      border: 1px solid #fecaca;
+      color: #991b1b;
+    }
+    .neg-warn.show {
+      display: flex;
+    }
+  </style>
+
+  <div class="pg">
+    <form method="POST" action="" id="salaryForm">
+      {% csrf_token %}
+
+      <div class="emp-banner">
+        <div class="emp-info">
+          <img class="emp-avatar"
+            src="{% if employee.image %}
+              {{ employee.image.url }}
+            {% else %}
+              
+              https://ui-avatars.com/api/?name={{ employee.first_name }}&background=1e4db7&color=fff&bold=true
+
+            {% endif %}"
+            alt="{{ employee.first_name }}" />
+          <div>
+            <div class="emp-name">{{ employee.first_name }} {{ employee.surname_name }}</div>
+            <div class="emp-sub">
+              {{ employee.designation.name|default:'—' }}
+              &nbsp;·&nbsp;
+              <span style="font-family:var(--mono);">{{ employee.employee_id }}</span>
+            </div>
+          </div>
+        </div>
+        <div class="banner-badge">
+          <i class="fa-solid fa-calendar-check"></i>
+          {{ month }} {{ year }}
+        </div>
+      </div>
+
+      {% if messages %}
+        {% for message in messages %}
+          <div class="msg-alert {{ message.tags }}">
+            <i class="fa-solid {% if message.tags == 'success' %}
+                fa-circle-check
+              {% elif message.tags == 'error' %}
+                fa-circle-xmark
+              {% else %}
+                fa-circle-info
+              {% endif %}">
+
+            </i>
+            {{ message }}
+          </div>
+        {% endfor %}
+      {% endif %}
+
+      <div class="neg-warn" id="negWarn">
+        <i class="fa-solid fa-triangle-exclamation"></i>
+        Warning: Deductions exceed earnings — Net Salary is negative!
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <div class="card-title-left">
+            <i class="fa-solid fa-sliders" style="color:var(--blue-500);"></i>
+            Base Calculations
+          </div>
+        </div>
+        <div class="g g4">
+          <div>
+            <label class="f-label">Month</label>
+            <input type="text" name="month" class="f-input f-readonly" value="{{ month }}" readonly />
+          </div>
+          <div>
+            <label class="f-label">Year</label>
+            <input type="text" name="year" class="f-input f-readonly" value="{{ year }}" readonly />
+          </div>
+          <div>
+            <label class="f-label">Basic Pay (₹)</label>
+            <input type="number" step="0.01" name="basic_pay" id="basic_pay" class="f-input salary-trigger" value="{{ salary.basic_pay|default:0 }}" />
+          </div>
+          <div>
+            <label class="f-label">Professional Tax (₹) <span style="font-size:.58rem; color:var(--blue-400); font-weight:600; text-transform:none;">(Auto / Manual)</span></label>
+            <input type="number" step="0.01" name="professional_tax" id="professional_tax" class="f-input salary-trigger" value="{{ salary.professional_tax|default:0 }}" />
+          </div>
+        </div>
+      </div>
+
+      <div class="cols-card">
+        <div class="cols-grid">
+          <div class="col-panel left">
+            <div class="sec-hdr earn">
+              <i class="fa-solid fa-circle-plus"></i> Additions / Earnings
+            </div>
+
+            <div class="field-item">
+              <label class="f-label">Basic Pay (₹)</label>
+              <input type="number" class="f-input f-readonly" id="basic_pay_display" value="{{ salary.basic_pay|default:0 }}" readonly tabindex="-1" />
+            </div>
+
+            <div class="field-row" id="additionFields">
+              {% for head in addition_heads %}
+                <div class="field-item">
+                  <label class="f-label">{{ head.short_name }}</label>
+                  <div style="display: flex; gap: 8px; align-items: center;">
+                    <div style="width: 35%; position: relative;">
+                      <input type="number" step="0.01" id="pct_{{ head.id }}" class="f-input pct-input" placeholder="%" />
+                      <span style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); font-size: 0.75rem; color: var(--gray-400);">%</span>
+                    </div>
+                    <div style="width: 65%; position: relative;">
+                      <span style="position: absolute; left: 10px; top: 50%; transform: translateY(-50%); font-size: 0.8rem; color: var(--gray-400);">₹</span>
+                      <input type="number" step="0.01" name="head_{{ head.id }}" id="amt_{{ head.id }}" class="f-input addition-input amount-input" value="0" style="padding-left: 24px;" />
+                    </div>
+                  </div>
+                </div>
+              {% endfor %}
+            </div>
+
+            <div class="subtotal-bar earn">
+              <span>Gross Earnings</span>
+              <span id="total_earnings_display">₹ 0.00</span>
+            </div>
+            <input type="hidden" name="total_earnings" id="total_earnings" value="0" />
+          </div>
+
+          <div class="col-panel">
+            <div class="sec-hdr deduct">
+              <i class="fa-solid fa-circle-minus"></i> Deductions
+            </div>
+
+            <div class="field-row" id="deductionFields">
+              {% for head in deduction_heads %}
+                <div class="field-item">
+                  <label class="f-label">{{ head.short_name }}</label>
+                  <div style="display: flex; gap: 8px; align-items: center;">
+                    <div style="width: 35%; position: relative;">
+                      <input type="number" step="0.01" id="pct_{{ head.id }}" class="f-input pct-input" placeholder="%" />
+                      <span style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); font-size: 0.75rem; color: var(--gray-400);">%</span>
+                    </div>
+                    <div style="width: 65%; position: relative;">
+                      <span style="position: absolute; left: 10px; top: 50%; transform: translateY(-50%); font-size: 0.8rem; color: var(--gray-400);">₹</span>
+                      <input type="number" step="0.01" name="head_{{ head.id }}" id="amt_{{ head.id }}" class="f-input deduction-input amount-input" value="0" style="padding-left: 24px;" />
+                    </div>
+                  </div>
+                </div>
+              {% endfor %}
+            </div>
+
+            <div class="subtotal-bar deduct">
+              <span>Total Deductions</span>
+              <span id="total_deductions_display">₹ 0.00</span>
+            </div>
+            <input type="hidden" name="total_deductions" id="total_deductions" value="0" />
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <div class="card-title-left">
+            <i class="fa-solid fa-building-columns" style="color:var(--purple-700);"></i>
+            Loans &amp; Salary Savings
+          </div>
+        </div>
+        <div class="g g4" id="loanFields">
+          {% for loan in loan_heads %}
+            <div>
+              <label class="f-label">
+                {% if loan.short_name %}
+                  {{ loan.short_name }}
+                {% else %}
+                  {{ loan.name }}
+                {% endif %}
+              </label>
+              <input type="number"
+                step="0.01"
+                name="loan_{{ loan.id }}"
+                class="f-input loan-input salary-trigger"
+                value="0"
+                placeholder="0.00"
+                data-fieldname="{% if loan.short_name %}
+                  {{ loan.short_name|lower }}
+                {% else %}
+                  {{ loan.name|lower }}
+                {% endif %}" />
+            </div>
+          {% endfor %}
+        </div>
+        <div class="subtotal-bar loan" style="margin-top:14px;">
+          <span>Total Loan Recovery</span>
+          <span id="loan_savings_display">₹ 0.00</span>
+        </div>
+        <input type="hidden" name="loan_savings" id="loan_savings" value="0" />
+      </div>
+
+      <div class="summary-card">
+        <div class="sum-title">
+          <i class="fa-solid fa-calculator me-2"></i>Salary Summary
+        </div>
+
+        <div class="sum-tiles">
+          <div class="sum-tile">
+            <div class="sum-tile-lbl">Total Earnings</div>
+            <div class="sum-tile-val earn" id="dispEarn">₹ 0.00</div>
+          </div>
+          <div class="sum-tile">
+            <div class="sum-tile-lbl">Total Deductions</div>
+            <div class="sum-tile-val deduct" id="dispDeduct">₹ 0.00</div>
+          </div>
+          <div class="sum-tile">
+            <div class="sum-tile-lbl">Loan &amp; Savings</div>
+            <div class="sum-tile-val loans" id="dispLoan">₹ 0.00</div>
+          </div>
+          <div class="sum-tile">
+            <div class="sum-tile-lbl">Prof. Tax</div>
+            <div class="sum-tile-val" id="dispPtax" style="color:#e2e8f0;">₹ 0.00</div>
+          </div>
+        </div>
+
+        <div class="net-box">
+          <div>
+            <div class="net-lbl">Final Net Salary (Take Home)</div>
+            <div class="net-amt" id="net_salary_display">₹ 0.00</div>
+            <div class="net-sub">{{ month }} {{ year }} &nbsp;·&nbsp; Indian Rupee (INR)</div>
+          </div>
+          <div style="display:flex; gap:12px; flex-wrap:wrap; align-items:center;">
+            <a href="{% url 'make_salary_list' %}" class="cancel-btn"><i class="fa-solid fa-arrow-left"></i> Cancel</a>
+            <button type="submit" class="submit-btn">
+              <i class="fa-solid fa-check-double"></i>
+              Save &amp; Process Salary
+            </button>
+          </div>
+        </div>
+
+        <input type="hidden" name="net_salary" id="net_salary" value="0" />
+      </div>
+    </form>
+  </div>
+
+  <script>
+document.addEventListener('DOMContentLoaded', function () {
+    // 1. Parse Data from Django
+    const ptaxData = JSON.parse('{{ ptax_json|escapejs }}');
+    const headsData = JSON.parse('{{ payment_heads_json|escapejs }}');
+    
+    // We build a Javascript Dictionary containing all previously saved database values 
+    const savedData = {
+        {% if salary %}
+        "hra": {{ salary.hra|default:"0" }},
+        "da": {{ salary.da|default:"0" }},
+        "medical": {{ salary.medical|default:"0" }},
+        "night_guard": {{ salary.night_guard|default:"0" }},
+        "special_pay": {{ salary.special_pay|default:"0" }},
+        "authority_allowance": {{ salary.authority_allowance|default:"0" }},
+        "others_all": {{ salary.others_all|default:"0" }},
+        "dep_all": {{ salary.dep_all|default:"0" }},
+        "arrear_da": {{ salary.arrear_da|default:"0" }},
+        "income_tax": {{ salary.income_tax|default:"0" }},
+        "gpf": {{ salary.gpf|default:"0" }},
+        "hr": {{ salary.hr|default:"0" }},
+        "gsli": {{ salary.gsli|default:"0" }},
+        "cpf_loan_recovery": {{ salary.cpf_loan_recovery|default:"0" }},
+        "cpf": {{ salary.cpf|default:"0" }},
+        "gis": {{ salary.gis|default:"0" }},
+        "cgis": {{ salary.cgis|default:"0" }},
+        "gpf_arr": {{ salary.gpf_arr|default:"0" }},
+        "aisgis": {{ salary.aisgis|default:"0" }},
+        "others_deduct": {{ salary.others_deduct|default:"0" }},
+        "gisi87": {{ salary.gisi87|default:"0" }},
+        "giss87": {{ salary.giss87|default:"0" }},
+        "cpf_loan": {{ salary.cpf_loan|default:"0" }},
+        "hbl_const": {{ salary.hbl_const|default:"0" }},
+        "hbl_add": {{ salary.hbl_add|default:"0" }},
+        "hbl_rep": {{ salary.hbl_rep|default:"0" }},
+        "festival_adv": {{ salary.festival_adv|default:"0" }},
+        "computer_loan": {{ salary.computer_loan|default:"0" }},
+        "gp_loan": {{ salary.gp_loan|default:"0" }}
+        {% endif %}
+    };
+
+    // Include fallback dynamic fields if any
+    {% if salary and salary.payment_breakdown %}
+    const breakdown = {{ salary.payment_breakdown|safe }};
+    Object.assign(savedData, breakdown);
+    {% endif %}
+
+    const basicPayInput = document.getElementById('basic_pay');
+    const profTaxInput = document.getElementById('professional_tax');
+    const bpDisp = document.getElementById('basic_pay_display');
+
+    // Currency Formatter
+    function fmt(v) {
+        let abs = Math.abs(v).toFixed(2).split('.');
+        let r = abs[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+        return (v < 0 ? '- ' : '') + '₹\u00a0' + r + '.' + abs[1];
+    }
+
+    // 2. MAIN CALCULATION FUNCTION
+    function calculateTotals() {
+        let basicPay = parseFloat(basicPayInput.value) || 0;
+        let totalEarnings = basicPay;
+        let totalDeductions = 0;
+        let totalLoans = 0;
+
+        // Process Additions & Deductions
+        headsData.forEach(head => {
+            const amtInput = document.getElementById('amt_' + head.id);
+            if (amtInput) {
+                let enteredVal = parseFloat(amtInput.value) || 0;
+                let headPct = parseFloat(head.amount) || 0;
+                let isPercentageType = (head.amount_type || '').toUpperCase().includes('P');
+
+                let finalValue = enteredVal;
+
+                if (isPercentageType) {
+                    finalValue = (enteredVal * headPct) / 100;
+                }
+
+                if (head.payment_type === "ADDITION") {
+                    totalEarnings += finalValue;
+                } else {
+                    totalDeductions += finalValue;
+                }
+            }
+        });
+
+        // Professional Tax logic
+        let calculatedPtax = 0;
+        for (let p of ptaxData) {
+            if (totalEarnings >= parseFloat(p.salary_from) && totalEarnings <= parseFloat(p.salary_upto)) {
+                calculatedPtax = parseFloat(p.tax_amount);
+                break;
+            }
+        }
+        if (profTaxInput && !profTaxInput.hasAttribute('data-manual')) {
+            profTaxInput.value = calculatedPtax.toFixed(2);
+        } else {
+            calculatedPtax = parseFloat(profTaxInput.value) || 0;
+        }
+        totalDeductions += calculatedPtax;
+
+        // Sum Loans
+        document.querySelectorAll('.loan-input').forEach(inp => totalLoans += parseFloat(inp.value) || 0);
+
+        // Net Salary
+        let netSalary = totalEarnings - totalDeductions - totalLoans;
+
+        // Update Text Displays
+        document.getElementById('total_earnings_display').textContent = fmt(totalEarnings);
+        document.getElementById('total_deductions_display').textContent = fmt(totalDeductions);
+        document.getElementById('loan_savings_display').textContent = fmt(totalLoans);
+        document.getElementById('net_salary_display').textContent = fmt(netSalary);
+        
+        // Update Bottom Summary Cards
+        document.getElementById('dispEarn').textContent = fmt(totalEarnings);
+        document.getElementById('dispDeduct').textContent = fmt(totalDeductions);
+        document.getElementById('dispLoan').textContent = fmt(totalLoans);
+        document.getElementById('dispPtax').textContent = fmt(calculatedPtax);
+
+        // Sync Hidden Inputs for POST
+        document.getElementById('total_earnings').value = totalEarnings.toFixed(2);
+        document.getElementById('total_deductions').value = totalDeductions.toFixed(2);
+        document.getElementById('loan_savings').value = totalLoans.toFixed(2);
+        document.getElementById('net_salary').value = netSalary.toFixed(2);
+    }
+
+    // 3. INITIALIZE UI FROM DATABASE (For Edit Mode)
+    headsData.forEach(head => {
+        let pctBox = document.getElementById('pct_' + head.id);
+        let amtInput = document.getElementById('amt_' + head.id);
+        
+        // Lock the % box as per Master Table
+        if (pctBox) {
+            pctBox.value = head.amount;
+            pctBox.setAttribute('readonly', true); 
+        }
+
+        // If we are editing, Reverse Calculate the base amounts!
+        if (amtInput) {
+            let fieldName = (head.short_name || '').toLowerCase().trim();
+            let savedFinalVal = parseFloat(savedData[fieldName]) || 0;
+            
+            if (savedFinalVal > 0) {
+                let isPercentageType = (head.amount_type || '').toUpperCase().includes('P');
+                let headPct = parseFloat(head.amount) || 0;
+                
+                if (isPercentageType && headPct > 0) {
+                    // Reverse the math: Entered Amount = (Final Amount * 100) / Percentage
+                    amtInput.value = ((savedFinalVal * 100) / headPct).toFixed(2);
+                } else {
+                    // It was a flat amount, just drop it in directly
+                    amtInput.value = savedFinalVal.toFixed(2);
+                }
+            }
+        }
+    });
+
+    // Populate Loans
+    document.querySelectorAll('.loan-input').forEach(inp => {
+        let fieldName = inp.getAttribute('data-fieldname');
+        if (fieldName && savedData[fieldName] > 0) {
+            inp.value = parseFloat(savedData[fieldName]).toFixed(2);
+        }
+    });
+
+    // 4. EVENT LISTENERS
+    basicPayInput.addEventListener('input', () => {
+        if (bpDisp) bpDisp.value = (parseFloat(basicPayInput.value) || 0).toFixed(2);
+        calculateTotals();
+    });
+
+    document.querySelectorAll('.amount-input, .loan-input, #professional_tax').forEach(inp => {
+        inp.addEventListener('input', function() {
+            if(this.id === 'professional_tax') this.setAttribute('data-manual', 'true');
+            calculateTotals();
+        });
+    });
+
+    // Run once on load to establish the totals
+    calculateTotals();
+});
+</script>
+{% endblock %}
